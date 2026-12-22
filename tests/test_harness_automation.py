@@ -106,6 +106,25 @@ def test_collects_only_collaborator_comments_and_failed_ci(gh):
     assert "외부인" not in saved["body"] and "광고" not in saved["body"]
 
 
+def test_clean_review_is_not_a_lesson(gh):
+    """문제가 없다는 결과까지 모으면 PR이 있는 주마다 개선 단계가 할 일 없이 실행된다."""
+    gh.data["pulls/1/reviews"] = [comment("reviewer 자동 리뷰: PASS\r\n1. PASS")]
+    assert auto.collect(gh, 1) == "남길 내용 없음"
+    assert auto.prepare(gh, TODAY)[0] is None
+
+
+@pytest.mark.parametrize("verdict", ["PASS WITH WARNINGS", "NEEDS WORK"])
+def test_review_with_findings_is_collected(gh, verdict):
+    gh.data["pulls/1/reviews"] = [comment(f"reviewer 자동 리뷰: {verdict}\n경고 1개")]
+    auto.collect(gh, 1)
+    assert verdict in gh.log[0]["body"]
+
+
+def test_reviewer_writes_the_line_the_collector_skips():
+    text = (ROOT / ".claude/agents/reviewer.md").read_text(encoding="utf-8")
+    assert f"`{auto.CLEAN_REVIEW}`" in text
+
+
 @pytest.mark.parametrize("conclusion", ["failure", "startup_failure"])
 def test_ci_failure_without_jobs_is_not_lost(gh, conclusion):
     """워크플로 파일이 잘못되면 job 없이 실패한다."""

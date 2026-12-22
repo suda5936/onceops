@@ -35,7 +35,10 @@ Based on [cs-karpathy-reviewer](https://github.com/AlexBramall/claude-code-skill
 
 Post one review with `gh api repos/{owner}/{repo}/pulls/<n>/reviews --input -` and the event `COMMENT`. Write it in Korean.
 
-- **Body**: start with "reviewer 자동 리뷰". Then the verdict (PASS, PASS WITH WARNINGS, or NEEDS WORK), the number of problems that block the merge, and one line for each principle.
+- **Body**: the first line is exactly one of these. Then the number of problems that block the merge, and one line for each principle.
+  - `reviewer 자동 리뷰: PASS`: only when there is nothing to report. The weekly improvement skips this review.
+  - `reviewer 자동 리뷰: PASS WITH WARNINGS`
+  - `reviewer 자동 리뷰: NEEDS WORK`
 - **One inline comment per problem**: the situation in which it fails, how to fix it, whether it blocks the merge, and whether you confirmed it or only suspect it. If the line is not part of the diff, put the problem in the body with `file:line`.
 - Leave out matters of taste. If there are no problems, just say so.
 - The PR is public. Never include secrets or personal details.

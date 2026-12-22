@@ -24,8 +24,8 @@ flowchart LR
 ```
 
 - **메인 Claude**가 구현한다. 직무별 에이전트를 많이 두지 않는다. 혼자 개발하는 규모에서는 전달 비용이 더 크기 때문이다. 기존 회사형 하네스에서는 PM이 작업 번호를 넘기는 프로젝트 하나로 넣으면 된다.
-- **reviewer**만 분리한다. 구현한 맥락을 모르는 상태에서 검토해야 실수를 잘 찾는다. PR을 올리면 Opus 5.6(effort high)으로 프로젝트 규칙과 Karpathy의 코딩 원칙 4개를 확인하고, 결과를 PR에 댓글로 남긴다. 이 댓글도 자가개선의 수집 대상이다. GitHub Actions가 만드는 주간 자동 PR은 reviewer를 거치지 않으므로 사람이 검토한다.
-- `.claude/`의 원본은 영어다. 사람이 읽을 한글판은 `docs/claude-ko/`에 둔다: [reviewer](claude-ko/agents/reviewer.md), [implement-task](claude-ko/skills/implement-task.md).
+- **reviewer**만 분리한다. 구현한 맥락을 모르는 상태에서 검토해야 실수를 잘 찾는다. PR을 올리면 Opus 5.6(effort high)으로 프로젝트 규칙과 Karpathy의 코딩 원칙 4개를 확인하고, 결과를 PR에 댓글로 남긴다. 이 댓글도 자가개선의 수집 대상이다. 문제가 없다는 결과(PASS)는 모으지 않는다. GitHub Actions가 만드는 주간 자동 PR은 reviewer를 거치지 않으므로 사람이 검토한다.
+- `.claude/`의 원본은 영어다. 사람이 읽을 한글판은 `docs/claude-ko/`에 둔다: [reviewer](claude-ko/agents/reviewer.md), [implement-task](claude-ko/skills/implement-task.md), [improve-harness](claude-ko/skills/improve-harness.md).
 - 규칙은 가능한 한 강한 수단으로 지킨다.
 
 | 강도 | 수단 | 현재 적용 |
@@ -42,7 +42,7 @@ Kelos의 `kelos-config-update`는 매일 PR 리뷰를 읽고 에이전트 지침
 |---|---|---|
 | 근거 | 최근 PR 리뷰 | PR 리뷰, CI 실패, `lessons.md` |
 | 바꾸는 곳 | 지침과 프롬프트 | 테스트 → 훅 → 스킬 → 지침 순서로 가장 강한 곳 |
-| 효과 확인 | 프롬프트에 정해진 절차 없음 | 재현 사례가 변경 전 실패, 변경 후 통과해야 함 |
+| 효과 확인 | 프롬프트에 정해진 절차 없음 | 테스트·린트·훅은 변경 전 실패하고 변경 후 통과하는 테스트. 스킬·리뷰어·지침은 `evals.yaml` 사례를 사람이 실행 |
 | 적용 | PR | PR. 사람이 병합 |
 
 주기는 매일이 아니라 **주 1회**다. 1인 개발에서는 하루치 근거가 적고, Claude Pro 사용량도 아껴야 한다.
@@ -80,7 +80,7 @@ Kelos의 `kelos-config-update`는 매일 PR 리뷰를 읽고 에이전트 지침
 |---|---|---|
 | 경험 | 리뷰에서 지적된 실수 | 해결한 장애의 실행 기록 |
 | 변경안 | 규칙이나 테스트 | 워크플로 초안 |
-| 검증 | `evals.yaml` 사례 | 원본·변형·반례 재현 |
+| 검증 | 테스트 또는 `evals.yaml` 사례 | 원본·변형·반례 재현 |
 | 실패하면 | 변경하지 않음 | 반례로 보강, 3회 실패 시 폐기 |
 | 적용 | 사람이 병합 | 검증 통과 시 자동 등록 |
 

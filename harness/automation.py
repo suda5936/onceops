@@ -25,6 +25,8 @@ LABEL = "harness-lessons"
 BRANCH_PREFIX = "harness/"
 BOT = "github-actions[bot]"
 COLLABORATORS = {"OWNER", "MEMBER", "COLLABORATOR"}
+# reviewer가 문제를 찾지 못했을 때의 첫 줄. .claude/agents/reviewer.md와 같아야 한다(테스트로 확인).
+CLEAN_REVIEW = "reviewer 자동 리뷰: PASS"
 FAILED = {"failure", "timed_out", "startup_failure"}
 EXCERPT = 600
 MAX_ITEMS = 60
@@ -101,8 +103,9 @@ def review_items(gh: GitHub, number: int, own: bool) -> list[str]:
     for kind, comment in items:
         # 공개 저장소에서는 누구나 댓글을 쓸 수 있으므로 협력자가 쓴 것만 받는다.
         trusted = comment["author_association"] in COLLABORATORS
-        text = plain(comment.get("body") or "", EXCERPT)
-        if trusted and text:
+        body = comment.get("body") or ""
+        text = plain(body, EXCERPT)
+        if trusted and text and body.splitlines()[0].strip() != CLEAN_REVIEW:
             where = f" `{plain(comment['path'], 200)}`" if own and comment.get("path") else ""
             result.append(f"- [{kind}]({comment['html_url']}){where}: {text}")
     return result

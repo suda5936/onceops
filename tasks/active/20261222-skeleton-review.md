@@ -14,7 +14,7 @@ Go through the repository in folder order, one file at a time. For each file, re
   - [x] `agents/reviewer.md`: review after the PR is opened, add the Karpathy principles, Opus 5.6 at high effort
   - [x] `hooks/guard_cluster.py`: reads commands the way the shell does, and allows only listed read commands without a context
   - [x] `skills/implement-task/SKILL.md`: task status in the task list, local commits per behavior, `make verify-db` for database changes
-  - [ ] `skills/improve-harness/SKILL.md`
+  - [x] `skills/improve-harness/SKILL.md`: skip clean reviews, allow `make fmt`, evaluation cases only for text changes, record what was applied or rejected
   - [ ] `settings.json`
 - [ ] `.github`
 - [ ] `db`, `deploy`
@@ -43,6 +43,7 @@ Go through the repository in folder order, one file at a time. For each file, re
 - 2026-12-22: `guard_cluster.py` only searched for words. Of 46 command strings it judged 18 wrongly: 10 blocked although they were text or reads, 8 let through although they were writes. Added tests that failed on those 18, then replaced the hook. A list of read commands replaces the list of write commands, so an unknown subcommand is blocked.
 - 2026-12-22: Walked `implement-task` through T-02 and T-03. The task list had no status, so a prerequisite could not be checked, and `make verify` passed T-03 with four database tests skipped. Fixed both.
 - 2026-12-22: Commits no longer need a request. The old rule came from the first version of the skill, not from the user. Push and PR still need one.
+- 2026-12-22: Ran the collector with the new reviewer output. A review that found nothing still started the weekly run, so every week with a PR would have cost tokens for no work. A review whose first line is `reviewer 자동 리뷰: PASS` is now skipped.
 
 ## Lessons
 

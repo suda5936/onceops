@@ -65,7 +65,7 @@ jobs:
             --model sonnet
             --max-turns 40
             --permission-mode acceptEdits
-            --allowedTools "Bash(make verify),Bash(uv run pytest *)"
+            --allowedTools "Bash(make fmt),Bash(make verify),Bash(uv run pytest *)"
       - id: verify
         run: make verify
         continue-on-error: true # 실패해도 제안은 사람에게 전달한다
