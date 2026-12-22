@@ -1,0 +1,130 @@
+# 모은 교훈으로 하네스 변경안을 만들어 PR로 올린다. 병합은 항상 사람이 한다.
+# 단계를 나눈 이유: Claude가 실행되는 improve에는 저장소 쓰기 권한이 없고,
+# 쓰기 권한이 있는 propose는 LLM도, LLM이 만든 코드도 실행하지 않는다.
+name: Harness weekly
+on:
+  schedule:
+    - cron: "0 0 * * 1" # 월요일 09:00 KST
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: harness-weekly
+jobs:
+  prepare:
+    if: github.ref == 'refs/heads/main' # 다른 브랜치의 커밋이 PR에 섞이지 않게 한다
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: read
+    outputs:
+      run: ${{ steps.prepare.outputs.run }}
+      through: ${{ steps.prepare.outputs.through }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - id: prepare
+        run: python3 harness/automation.py prepare harness-run/lessons.md
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - if: steps.prepare.outputs.run == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: lessons
+          path: harness-run/lessons.md
+
+  improve:
+    needs: prepare
+    if: needs.prepare.outputs.run == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    outputs:
+      verified: ${{ steps.verify.outcome }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --locked
+      - uses: actions/download-artifact@v4
+        with:
+          name: lessons
+          path: harness-run
+      - uses: anthropics/claude-code-action@v1
+        env:
+          CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: "1"
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ github.token }}
+          prompt: /improve-harness 자동 실행
+          claude_args: |
+            --model sonnet
+            --max-turns 40
+            --permission-mode acceptEdits
+            --allowedTools "Bash(make verify),Bash(uv run pytest *)"
+      - id: verify
+        run: make verify
+        continue-on-error: true # 실패해도 제안은 사람에게 전달한다
+      - run: |
+          git add -A
+          git diff --cached --binary HEAD > harness-run/change.patch
+      - uses: actions/upload-artifact@v4
+        with:
+          name: change
+          path: |
+            harness-run/change.patch
+            harness-run/proposal.md
+
+  propose:
+    needs: [prepare, improve]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      THROUGH: ${{ needs.prepare.outputs.through }}
+      VERIFIED: ${{ needs.improve.outputs.verified }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: change
+          path: harness-run
+      - run: |
+          # 변경안을 적용하기 전의 스크립트로 검사한다.
+          cp harness/automation.py "$RUNNER_TEMP/automation.py"
+          finish() { python3 -I "$RUNNER_TEMP/automation.py" finish "$THROUGH" "$@"; }
+          proposal=harness-run/proposal.md
+
+          if [ ! -s harness-run/change.patch ]; then
+            finish "바꾼 파일이 없어 PR을 만들지 않음" "$proposal"
+            exit 0
+          fi
+          if [ "$VERIFIED" != success ]; then
+            finish "make verify가 실패해 PR을 만들지 않음. 사람이 확인해야 함" "$proposal"
+            exit 1
+          fi
+          git apply --index harness-run/change.patch
+          if ! problems=$(python3 -I "$RUNNER_TEMP/automation.py" check); then
+            finish "허용 범위를 벗어난 변경이라 PR을 만들지 않음. 사람이 확인해야 함
+          $problems" "$proposal"
+            exit 1
+          fi
+
+          branch="harness/auto-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          git switch -c "$branch"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "하네스 개선 제안"
+          git push origin "$branch"
+          touch "$proposal"
+          sed 's/@/(at)/g' "$proposal" > "$RUNNER_TEMP/body.md"
+          url=$(gh pr create --head "$branch" --base main --title "하네스 개선 제안" --body-file "$RUNNER_TEMP/body.md")
+          finish "PR을 만듦: $url"

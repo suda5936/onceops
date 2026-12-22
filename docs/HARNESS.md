@@ -17,8 +17,8 @@ flowchart LR
     V --> R[검토<br/>reviewer]
     R -->|문제 있음| I
     R -->|통과| H[사람이 병합]
-    H --> L[lessons.md]
-    L --> M[improve-harness]
+    H --> L[자동 수집<br/>리뷰·CI 실패]
+    L --> M[improve-harness<br/>매주]
     M -->|검증된 변경안| H
 ```
 
@@ -43,7 +43,32 @@ Kelos의 `kelos-config-update`는 매일 PR 리뷰를 읽고 에이전트 지침
 | 효과 확인 | 프롬프트에 정해진 절차 없음 | 재현 사례가 변경 전 실패, 변경 후 통과해야 함 |
 | 적용 | PR | PR. 사람이 병합 |
 
-주기는 매일이 아니라 **주 1회 수동 실행**이다. 1인 개발에서는 하루치 근거가 적고, Claude Pro 사용량도 아껴야 한다.
+주기는 매일이 아니라 **주 1회**다. 1인 개발에서는 하루치 근거가 적고, Claude Pro 사용량도 아껴야 한다.
+
+### 자동화
+
+| 단계 | 언제 | 하는 일 | 쓰기 권한 | LLM |
+|---|---|---|---|---|
+| 수집 | PR이 `main`에 병합될 때 | 협력자의 리뷰와 CI 실패를 라벨이 `harness-lessons`인 이슈에 링크와 함께 남긴다 | 이슈 | 없음 |
+| 판단 | 매주 월요일 09:00 | 동결 기간, 열린 `harness/` PR, 새로 모은 내용이 있는지 코드로 확인한다 | 없음 | 없음 |
+| 개선 | 판단을 통과했을 때 | `improve-harness`로 변경안을 만들고 `make verify`를 실행한다. 20분, 40턴까지 | 없음 | 사용 |
+| 제안 | 개선이 끝난 뒤 | 검증 결과와 변경 범위를 확인하고 PR을 만든다 | 코드, PR, 이슈 | 없음 |
+
+- 구현은 `harness/automation.py`와 `.github/workflows/harness-*.yaml`에 있다. 두 워크플로 모두 Actions 화면에서 직접 실행할 수 있다. 주간 실행은 `main`에서만 동작한다.
+- **자동 PR에 넣을 수 있는 것**: 새 테스트 파일, `evals.yaml` 끝에 새 사례, `lessons.md`의 상태와 새 행. 그 밖의 파일이 하나라도 바뀌면 PR을 만들지 않는다.
+- `AGENTS.md`, 훅, 스킬은 제안으로만 적는다. 문장 하나로 규칙에 예외를 만들 수 있는데, 약해졌는지를 코드로 판단할 수 없기 때문이다. PR을 만들지 않아도 제안은 이슈에 남는다.
+- 자동 실행에서는 평가 사례를 실행하지 않는다. 병합하는 사람이 변경 전후를 확인한다. 자동 실행기는 T-11이다.
+- 포크에서 온 PR은 협력자의 댓글과 링크만 모은다. 제목, 파일 이름, CI의 job 이름은 외부인이 정할 수 있기 때문이다.
+- 강제 push로 사라진 커밋의 CI 실패와, 다시 실행해 성공한 실패는 모으지 못한다.
+- 개선 단계에는 저장소 쓰기 권한이 없고, 쓰기 권한이 있는 단계는 LLM이 만든 코드를 실행하지 않는다.
+- 자동 병합은 없다. 자동으로 만든 PR의 CI는 사람이 PR 화면에서 **Approve workflows to run**을 눌러야 시작된다.
+
+처음 한 번 저장소 관리자가 설정한다. 비밀값은 채팅이나 파일에 적지 않는다.
+
+1. 터미널에서 `claude setup-token`을 실행하고, 나온 값을 Settings → Secrets and variables → Actions에 `CLAUDE_CODE_OAUTH_TOKEN`으로 등록한다. 사용량은 Claude 구독 한도에서 빠진다.
+2. Settings → Actions → General → Workflow permissions에서 **Allow GitHub Actions to create and approve pull requests**를 켠다.
+
+공개 저장소에서는 60일 동안 활동이 없으면 GitHub이 주간 실행을 끈다.
 
 ### 제품에도 같은 구조를 쓴다
 
@@ -82,6 +107,7 @@ Kelos의 `kelos-config-update`는 매일 PR 리뷰를 읽고 에이전트 지침
 
 ## 현재 상태
 
-- 구현됨: 규칙, 훅과 훅 테스트, reviewer, 스킬 2개, CI 정의, 실행 하네스의 뼈대
+- 구현됨: 규칙, 훅과 훅 테스트, reviewer, 스킬 2개, CI 정의, 실행 하네스의 뼈대, 자가개선 자동화(T-13)
+- 확인함: Claude Code 세션에서 훅이 클러스터 변경 명령을 차단하고, 스킬 2개와 reviewer를 불러옴
 - 미구현: `evals.yaml` 자동 실행기(T-11), 실험 실행기(T-10)
-- 미확인: 훅과 스킬을 실제 Claude Code 세션에서 불러오는 것, GitHub Actions 실행
+- 미확인: GitHub Actions 실행. CI와 자가개선 자동화 모두 GitHub에서 돌려 본 적이 없다. 첫 실행에서 `claude-code-action`이 작업 폴더에 다른 파일을 남기지 않는지, 자동 PR에 CI 승인 버튼이 나타나는지 확인한다
