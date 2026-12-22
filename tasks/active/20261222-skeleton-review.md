@@ -16,13 +16,13 @@ Go through the repository in folder order, one file at a time. For each file, re
   - [x] `skills/implement-task/SKILL.md`: task status in the task list, local commits per behavior, `make verify-db` for database changes
   - [x] `skills/improve-harness/SKILL.md`: skip clean reviews, allow `make fmt`, evaluation cases only for text changes, record what was applied or rejected
   - [x] `settings.json`: wider deny rules, block when the hook fails, cover the app's terminal tool
-- [ ] `.github`
+- [ ] `.github` (`harness-weekly.yaml` deleted)
 - [ ] `db`, `deploy`
 - [ ] `docs`
 - [ ] `harness`, `scenarios`
 - [ ] `src`
 - [ ] `tasks`, `tests`, `workflows`
-- [ ] Files in the root folder (`.gitignore` and `.env.example` already done)
+- [ ] Files in the root folder (`.gitignore` already done)
 
 ## Done when
 
@@ -47,8 +47,10 @@ Go through the repository in folder order, one file at a time. For each file, re
 - 2026-12-22: The forced push rule matched only one spelling and missed the form this session uses, with `-c` options before the subcommand. Tried the new rules live in a throwaway repository: both spellings, a PR merge, a read of `~/.kube`, and a cluster write through the app's terminal tool were blocked. A normal push and `kubectl get` still work. Blocking on a failed hook follows the docs and was not tried.
 - 2026-12-22: `main` has no protection on GitHub. Gave the user the steps, since repository settings are theirs to change.
 - 2026-12-22: The user added `.env.example`. It has one variable name and no value. `.env.local` was not ignored by git; now it is.
+- 2026-12-22: The user asked why the improvement needs GitHub Actions at all. It does not: one developer, few lessons, and a token to register. Local Claude now does it with `gh` when asked (ADR-0009). Removed the weekly workflow, about 400 lines of code and tests, and `.env.example`, whose only variable was that token.
 
 ## Lessons
 
 - A list of what is forbidden misses new cases. A list of what is allowed does not. The Action Gateway already works this way.
 - Commit only when the full check has passed. `make verify-db` failed on formatting once, and the commit still went out because the commands were joined with `;`.
+- Ask first whether a task needs automation. Most of the code of the weekly run existed only because nobody was watching it.

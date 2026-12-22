@@ -11,7 +11,8 @@
 | [ADR-0005](0005-replay-before-promotion.md) | 재현 검증을 통과한 워크플로만 등록한다 | 채택 |
 | [ADR-0006](0006-open-model-for-experiments.md) | 본실험은 직접 띄운 오픈 모델 하나로 한다 | 채택 |
 | [ADR-0007](0007-learn-from-failed-reuse.md) | 재사용이 실패하면 워크플로를 끄고 사례로 배운다 | 채택 |
-| [ADR-0008](0008-harness-automation-limits.md) | 하네스 자동 개선은 제안까지만 하고 권한을 나눈다 | 채택 |
+| [ADR-0008](0008-harness-automation-limits.md) | 하네스 자동 개선은 제안까지만 하고 권한을 나눈다 | ADR-0009로 대체 |
+| [ADR-0009](0009-improve-harness-locally.md) | 하네스 개선은 로컬 Claude가 요청받을 때 한다 | 채택 |
 
 0001~0008은 2026-12-22까지 정한 내용을 SPEC, HARNESS, 설계 문서에서 옮겨 정리한 것이다.
 

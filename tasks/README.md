@@ -16,4 +16,3 @@ What Claude did in each task, and why. The directory listing is the index.
 Where other things go:
 - How a module works belongs in `docs/design/`, a decision that is hard to reverse in `docs/adr/`. Link to them from here instead of repeating them.
 - A mistake that came back goes into `harness/lessons.md` as well, in Korean. `improve-harness` reads that file, not this folder.
-- The weekly `improve-harness` run does not write here. Its PR description is the record.

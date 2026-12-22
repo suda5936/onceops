@@ -24,7 +24,7 @@
 
 ![개발 하네스 자가개선](harness-automation.svg)
 
-코드: `harness/automation.py`, `.github/workflows/harness-*.yaml`. 결정 이유: [ADR-0008](../adr/0008-harness-automation-limits.md)
+코드: `harness/automation.py`, `.github/workflows/harness-collect.yaml`, `.claude/skills/improve-harness/SKILL.md`. 결정 이유: [ADR-0009](../adr/0009-improve-harness-locally.md)
 
 ## 고치는 방법
 

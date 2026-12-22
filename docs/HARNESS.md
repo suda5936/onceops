@@ -19,12 +19,12 @@ flowchart LR
     R -->|문제 있음| I
     R -->|통과| H[사람이 병합]
     H --> L[자동 수집<br/>리뷰·CI 실패]
-    L --> M[improve-harness<br/>매주]
-    M -->|검증된 변경안| H
+    L --> M[improve-harness<br/>요청할 때]
+    M -->|변경안| P
 ```
 
 - **메인 Claude**가 구현한다. 직무별 에이전트를 많이 두지 않는다. 혼자 개발하는 규모에서는 전달 비용이 더 크기 때문이다. 기존 회사형 하네스에서는 PM이 작업 번호를 넘기는 프로젝트 하나로 넣으면 된다.
-- **reviewer**만 분리한다. 구현한 맥락을 모르는 상태에서 검토해야 실수를 잘 찾는다. PR을 올리면 Opus 5.6(effort high)으로 프로젝트 규칙과 Karpathy의 코딩 원칙 4개를 확인하고, 결과를 PR에 댓글로 남긴다. 이 댓글도 자가개선의 수집 대상이다. 문제가 없다는 결과(PASS)는 모으지 않는다. GitHub Actions가 만드는 주간 자동 PR은 reviewer를 거치지 않으므로 사람이 검토한다.
+- **reviewer**만 분리한다. 구현한 맥락을 모르는 상태에서 검토해야 실수를 잘 찾는다. PR을 올리면 Opus 5.6(effort high)으로 프로젝트 규칙과 Karpathy의 코딩 원칙 4개를 확인하고, 결과를 PR에 댓글로 남긴다. 이 댓글도 자가개선의 수집 대상이다. 문제가 없다는 결과(PASS)는 모으지 않는다.
 - `.claude/`의 원본은 영어다. 사람이 읽을 한글판은 `docs/claude-ko/`에 둔다: [reviewer](claude-ko/agents/reviewer.md), [implement-task](claude-ko/skills/implement-task.md), [improve-harness](claude-ko/skills/improve-harness.md).
 - 규칙은 가능한 한 강한 수단으로 지킨다.
 
@@ -46,34 +46,22 @@ Kelos의 `kelos-config-update`는 매일 PR 리뷰를 읽고 에이전트 지침
 | 효과 확인 | 프롬프트에 정해진 절차 없음 | 테스트·린트·훅은 변경 전 실패하고 변경 후 통과하는 테스트. 스킬·리뷰어·지침은 `evals.yaml` 사례를 사람이 실행 |
 | 적용 | PR | PR. 사람이 병합 |
 
-주기는 매일이 아니라 **주 1회**다. 1인 개발에서는 하루치 근거가 적고, Claude Pro 사용량도 아껴야 한다.
+정해진 주기 없이 **요청할 때** 한다. 1인 개발에서는 하루나 한 주치 근거가 적고, Claude 사용량도 아껴야 한다. 결정 이유는 [ADR-0009](adr/0009-improve-harness-locally.md)에 있다.
 
-### 자동화
+### 진행
 
 ![개발 하네스 자가개선](architecture/harness-automation.svg)
 
-| 단계 | 언제 | 하는 일 | 쓰기 권한 | LLM |
+| 단계 | 언제 | 하는 일 | 어디서 | LLM |
 |---|---|---|---|---|
-| 수집 | PR이 `main`에 병합될 때 | 협력자의 리뷰와 CI 실패를 라벨이 `harness-lessons`인 이슈에 링크와 함께 남긴다 | 이슈 | 없음 |
-| 판단 | 매주 월요일 09:00 | 동결 기간, 열린 `harness/` PR, 새로 모은 내용이 있는지 코드로 확인한다 | 없음 | 없음 |
-| 개선 | 판단을 통과했을 때 | `improve-harness`로 변경안을 만들고 `make verify`를 실행한다. 20분, 40턴까지 | 없음 | 사용 |
-| 제안 | 개선이 끝난 뒤 | 검증 결과와 변경 범위를 확인하고 PR을 만든다 | 코드, PR, 이슈 | 없음 |
+| 수집 | PR이 `main`에 병합될 때 자동으로 | 협력자의 리뷰와 CI 실패를 라벨이 `harness-lessons`인 이슈에 링크와 함께 남긴다 | GitHub Actions | 없음 |
+| 개선 | "하네스 개선해줘"라고 요청할 때 | `improve-harness`로 모인 내용을 읽고, 무엇을 바꿀지 확인받은 뒤 고친다 | 로컬 Claude | 사용 |
+| 검토와 병합 | PR을 올린 뒤 | reviewer가 검토하고 사람이 병합한다 | PR | 사용 |
 
-- 구현은 `harness/automation.py`와 `.github/workflows/harness-*.yaml`에 있다. 두 워크플로 모두 Actions 화면에서 직접 실행할 수 있다. 주간 실행은 `main`에서만 동작한다.
-- **자동 PR에 넣을 수 있는 것**: 새 테스트 파일, `evals.yaml` 끝에 새 사례, `lessons.md`의 상태와 새 행. 그 밖의 파일이 하나라도 바뀌면 PR을 만들지 않는다.
-- `AGENTS.md`, 훅, 스킬은 제안으로만 적는다. 문장 하나로 규칙에 예외를 만들 수 있는데, 약해졌는지를 코드로 판단할 수 없기 때문이다. PR을 만들지 않아도 제안은 이슈에 남는다.
-- 자동 실행에서는 평가 사례를 실행하지 않는다. 병합하는 사람이 변경 전후를 확인한다. 자동 실행기는 T-11이다.
+- 수집은 `harness/automation.py`와 `.github/workflows/harness-collect.yaml`에 있다. 놓친 PR은 Actions 화면에서 번호를 넣어 직접 실행할 수 있다. 등록할 비밀값은 없다.
 - 포크에서 온 PR은 협력자의 댓글과 링크만 모은다. 제목, 파일 이름, CI의 job 이름은 외부인이 정할 수 있기 때문이다.
 - 강제 push로 사라진 커밋의 CI 실패와, 다시 실행해 성공한 실패는 모으지 못한다.
-- 개선 단계에는 저장소 쓰기 권한이 없고, 쓰기 권한이 있는 단계는 LLM이 만든 코드를 실행하지 않는다.
-- 자동 병합은 없다. 자동으로 만든 PR의 CI는 사람이 PR 화면에서 **Approve workflows to run**을 눌러야 시작된다.
-
-처음 한 번 저장소 관리자가 설정한다. 비밀값은 채팅이나 파일에 적지 않는다.
-
-1. 터미널에서 `claude setup-token`을 실행하고, 나온 값을 Settings → Secrets and variables → Actions에 `CLAUDE_CODE_OAUTH_TOKEN`으로 등록한다. 사용량은 Claude 구독 한도에서 빠진다.
-2. Settings → Actions → General → Workflow permissions에서 **Allow GitHub Actions to create and approve pull requests**를 켠다.
-
-공개 저장소에서는 60일 동안 활동이 없으면 GitHub이 주간 실행을 끈다.
+- 평가 사례(`evals.yaml`)는 사람이 새 세션에서 돌린다. 자동 실행기는 T-11이다.
 
 ### 제품에도 같은 구조를 쓴다
 
@@ -87,7 +75,7 @@ Kelos의 `kelos-config-update`는 매일 PR 리뷰를 읽고 에이전트 지침
 
 ### 자가개선의 한계선
 
-- 절대 규칙, 훅, 평가 사례, 관문은 스스로 약하게 만들 수 없다.
+- 절대 규칙, 훅, reviewer, 평가 사례, 관문은 약하게 만들지 않는다. 필요해 보이면 이유만 보고한다.
 - **본실험 기간(2027-07)에는 동결한다.** 실험 도중 프롬프트나 규칙이 바뀌면 조건 사이의 비교가 무효가 된다.
 
 ## 3. 실행 하네스
@@ -112,9 +100,9 @@ Kelos의 `kelos-config-update`는 매일 PR 리뷰를 읽고 에이전트 지침
 
 ## 현재 상태
 
-- 구현됨: 규칙, 훅과 훅 테스트, reviewer, 스킬 2개, CI 정의, 실행 하네스의 뼈대, 자가개선 자동화(T-13)
+- 구현됨: 규칙, 훅과 훅 테스트, reviewer, 스킬 2개, CI 정의, 실행 하네스의 뼈대, 교훈 자동 수집(T-13)
 - 확인함: Claude Code 세션에서 훅이 클러스터 변경 명령을 차단하고, 스킬 2개와 reviewer를 불러옴
 - 미구현: `evals.yaml` 자동 실행기(T-11), 실험 실행기(T-10)
 - 확인함: GitHub에서 CI 통과(PR #1)
 - 미확인: PR에 결과를 남기는 reviewer는 아직 실제 PR에서 돌려 보지 않았다
-- 미확인: 자가개선 자동화는 GitHub에서 돌려 본 적이 없다. 첫 실행에서 `claude-code-action`이 작업 폴더에 다른 파일을 남기지 않는지, 자동 PR에 CI 승인 버튼이 나타나는지 확인한다
+- 미확인: 교훈 수집은 병합된 PR이 아직 없어 GitHub에서 돌려 보지 않았다

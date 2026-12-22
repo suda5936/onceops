@@ -33,4 +33,4 @@ jobs:
           ref: ${{ github.event.repository.default_branch }}
           persist-credentials: false
       - run: gh label create harness-lessons --force --description "하네스 개선의 근거 모음"
-      - run: python3 harness/automation.py collect "$PR"
+      - run: python3 harness/automation.py "$PR"
