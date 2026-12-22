@@ -12,7 +12,7 @@
 
 ```mermaid
 flowchart LR
-    T[작업 T-xx] --> I[구현<br/>메인 Claude]
+    T[작업의 조각 하나] --> I[구현<br/>메인 Claude]
     I --> V[make verify]
     V --> R[검토<br/>reviewer]
     R -->|문제 있음| I

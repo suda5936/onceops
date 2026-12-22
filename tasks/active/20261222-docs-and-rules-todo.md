@@ -1,6 +1,6 @@
 # PR format, document structure, and working rules
 
-- **Task**: requested by the user in four rounds
+- **Task**: requested by the user in five rounds
 - **Related**: `AGENTS.md`, `docs/design/README.md`, `docs/adr/README.md`, `docs/srs/SRS.md`
 - **Branch / PR**: `task/T-13-harness-automation`, [PR #1](https://github.com/suda5936/onceops/pull/1)
 
@@ -14,6 +14,8 @@ Round 3: a PR title format based on the same repository: `<type>: <summary> (T-x
 
 Round 4: commit titles use the same format as PR titles.
 
+Round 5: three units of work. A task (T-xx) is split into slices, one PR each, and a slice into commits. Slices have no number.
+
 ## Todo
 
 - [x] PR template, PR description, Claude-only files in English → verify: old and new rules compared line by line
@@ -25,6 +27,7 @@ Round 4: commit titles use the same format as PR titles.
 - [x] Skills, reviewer, and links follow the new structure
 - [x] PR title format (files: `CONTRIBUTING.md`, `AGENTS.md`, PR template) → verify: PR #1 and the weekly automatic PR use it
 - [x] Commit titles in the same format (files: `CONTRIBUTING.md`, `AGENTS.md`, `harness-weekly.yaml`)
+- [x] Three units of work (files: `CONTRIBUTING.md`, `AGENTS.md`, `tasks/README.md`, todo template, `implement-task`, `reviewer`) → verify: no rule still says one PR per task
 
 ## Done when
 

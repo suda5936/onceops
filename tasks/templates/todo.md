@@ -2,17 +2,18 @@
 
 - **Task**: T-xx, or what the user asked for
 - **Related**: SRS FR-xxx, `docs/design/<module>.md`, ADR-xxxx
-- **Branch / PR**: <branch>, <PR link once it exists>
 
 ## Plan
 
 <approach and trade-offs in a few lines>
 
-## Todo
+## Slices
 
-- [ ] <step> → verify: <check> (files: `...`)
+One line per PR, in order. The user confirms this list before the first one starts. A small task has one slice.
+
+- [ ] <what works after this PR> → verify: <check> (PR: <link once it exists>)
 
 ## Done when
 
-- [ ] <observable check>
+- [ ] <completion criterion of the task>
 - [ ] `make verify` passes

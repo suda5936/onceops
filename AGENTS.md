@@ -28,7 +28,7 @@ Update a document in the same change that makes it wrong:
 
 ## Task records
 
-Record every task that changes this repository in `tasks/active/`, in English. Create the record before the first edit, keep its log current, and fill in the lessons before you report the result. The format is in `tasks/README.md`.
+Record every task that changes this repository in `tasks/active/`, in English. Create the record before the first edit, keep its log current, and fill in the lessons before you report the result. One task has one record, even when it takes several PRs. The format is in `tasks/README.md`.
 
 ## Commands
 - `make verify`: must pass before you say anything is done
@@ -106,7 +106,10 @@ For multi-step tasks, state a brief plan:
 Strong success criteria let you loop independently. Weak criteria ("make it work") require constant clarification.
 
 ## How to work
-- Do one task number (T-xx) at a time. Do not make improvements outside its scope; list them under "Remaining issues" in the PR.
+- Work in three units: a task (T-xx), a slice (one PR), and a commit (one behavior with its tests). A slice is small enough to review in one sitting and leaves `main` working when merged alone.
+- When you start a T-xx task, propose its slices to the user and wait for confirmation before implementing. Do one slice at a time, from an up-to-date `main`.
+- Name branches `<type>/<slug>`, without the task number.
+- Do not make improvements outside the slice; list them under "Remaining issues" in the PR.
 - `domain/models.py`, `ports.py`, `db/migrations/`, and the API are contracts. To change one, tell the user why and get confirmation before implementing.
 - Do not edit a merged migration. Add a new file.
 - Reproduce a bug with a failing test first.

@@ -10,7 +10,9 @@
 - 2026-12-22: One line in the first version of these records was wrong: it said the fake cluster always had `readyReplicas`. `tests/fakes.py` leaves it out when nothing is ready. Fixed before the commit.
 - 2026-12-22: PR titles use the six types and the 70-character limit of the reference repository, with the task number in parentheses at the end. The commit title rule (`T-03: ...`) was left alone because the user asked only about PR titles.
 - 2026-12-22: Commit titles now follow the PR title format too. Commits already pushed keep their old titles, because changing them needs a force push.
-- 2026-12-22: The user finds bare T numbers confusing as tasks pile up. Added one line to the task list that explains them. Whether to drop them from titles is the user's decision.
+- 2026-12-22: The user finds bare T numbers confusing as tasks pile up. Added one line to the task list that explains them. Dropping them from titles was suggested first.
+- 2026-12-22: The user pointed out that a task is too large to be one PR. Added slices. The task number stays in titles after all, because it is what groups the PRs of one task. It is dropped from branch names.
+- 2026-12-22: The reviewer checked the completion criteria of the whole task, so it would have reported unfinished slices as problems. It now checks the slice, and the whole task only on the last one.
 
 ## Lessons
 
