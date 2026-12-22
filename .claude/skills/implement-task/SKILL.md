@@ -12,7 +12,7 @@ description: Implements one task (T-xx) from CONTRIBUTING.md, one slice (PR) at 
 
 ## Implement one slice
 
-6. Create a branch named `<type>/<slug>` from an up-to-date `main`. If the previous slice is not merged yet, stop and say so.
+6. Create a branch named `<type>/<task-name>/<slice-name>` from an up-to-date `main`. If the previous slice is not merged yet, stop and say so.
 7. Write or update `docs/design/<module>.md` for each module you will change. Copy `docs/design/TEMPLATE.md` for a new one, and write it in Korean.
 8. Turn what the slice must do into failing tests. The fake and the real implementation must pass the same tests.
 9. Write the simplest implementation that passes. Keep one behavior and its tests together, so that they become one commit.

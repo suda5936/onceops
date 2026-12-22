@@ -108,7 +108,7 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 ## How to work
 - Work in three units: a task (T-xx), a slice (one PR), and a commit (one behavior with its tests). A slice is small enough to review in one sitting and leaves `main` working when merged alone.
 - When you start a T-xx task, propose its slices to the user and wait for confirmation before implementing. Do one slice at a time, from an up-to-date `main`.
-- Name branches `<type>/<slug>`, without the task number.
+- Name branches `<type>/<task-name>/<slice-name>`, such as `feat/kube-writer/rollback`. Use the same task name for every slice and leave out the task number. A task with one slice uses `<type>/<task-name>`.
 - Do not make improvements outside the slice; list them under "Remaining issues" in the PR.
 - `domain/models.py`, `ports.py`, `db/migrations/`, and the API are contracts. To change one, tell the user why and get confirmation before implementing.
 - Do not edit a merged migration. Add a new file.

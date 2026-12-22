@@ -13,6 +13,8 @@
 - 2026-12-22: The user finds bare T numbers confusing as tasks pile up. Added one line to the task list that explains them. Dropping them from titles was suggested first.
 - 2026-12-22: The user pointed out that a task is too large to be one PR. Added slices. The task number stays in titles after all, because it is what groups the PRs of one task. It is dropped from branch names.
 - 2026-12-22: The reviewer checked the completion criteria of the whole task, so it would have reported unfinished slices as problems. It now checks the slice, and the whole task only on the last one.
+- 2026-12-22: The user wants the slice visible in the branch name. Branches are now `<type>/<task-name>/<slice-name>`.
+- 2026-12-22: Checked how the reviewer starts, at the user's request, without changing it. Only `implement-task` starts it. No hook, setting, or CI job does, so the commits after `ca3c46b` were not reviewed by it.
 
 ## Lessons
 
