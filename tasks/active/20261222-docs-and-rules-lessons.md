@@ -1,0 +1,15 @@
+# PR format, document structure, and working rules: lessons
+
+## Log
+
+- 2026-12-22: The user did not like the first PR layout and chose Summary, Why, Linked issue, Contract changes, Verification, Remaining issues.
+- 2026-12-22: Writing the SRS showed two requirements without a task (FR-704, FR-705) and two behaviors without a test (FR-102, FR-303). Reported in the PR, not fixed.
+- 2026-12-22: Wrote design documents only for modules that already have code or an agreed design. The rest are written right before they are implemented.
+- 2026-12-22: `AGENTS.md` grew from 38 to 121 lines because the user wanted the full coding principles. The 60-line limit in `improve-harness` would have made the next run cut rules, so it is now 150.
+- 2026-12-22: "Record every task" in `AGENTS.md` would have made the weekly automatic run create files in `tasks/`, which the allowed-path check rejects. Excluded that run explicitly.
+- 2026-12-22: One line in the first version of these records was wrong: it said the fake cluster always had `readyReplicas`. `tests/fakes.py` leaves it out when nothing is ready. Fixed before the commit.
+
+## Lessons
+
+- Check a record against the code as strictly as any other document. It was written from memory and one line was false.
+- A new rule in `AGENTS.md` also applies to the automatic run. Check it against the paths that run may change.

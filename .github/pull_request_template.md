@@ -6,7 +6,7 @@
 <!-- 왜 필요한지 -->
 
 ## Linked issue
-<!-- Closes #번호. 이슈가 없으면 "없음"과 작업 번호(T-xx) -->
+<!-- Closes #번호. 이슈는 필요할 때만 만든다. 없으면 "없음" -->
 
 ## Contract changes
 <!-- domain/models.py, ports.py, db/migrations, API. 없으면 "없음" -->

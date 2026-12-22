@@ -1,6 +1,34 @@
 # OnceOps working rules
 
-A platform that saves a solved k8s incident as a verified workflow and reuses it. Background is in `docs/SPEC.md`, the task list is in `CONTRIBUTING.md`.
+A platform that saves a solved k8s incident as a verified workflow and reuses it.
+
+## Doc routing
+
+**At the start of every task, go through this table and read each document the task touches before you change anything.** Do not rely on what you remember from an earlier session.
+
+| When you need | Read |
+|---|---|
+| Task list (T-xx), completion criteria, git and PR rules | `CONTRIBUTING.md` |
+| What to build (FR / NFR) and what is implemented | `docs/srs/SRS.md` |
+| Problem, overall design, evaluation, schedule | `docs/SPEC.md` |
+| Components and flows as diagrams | `docs/architecture/` |
+| Design of one module | `docs/design/` |
+| Why a choice was made | `docs/adr/` |
+| Database schema and API contract | `docs/DB_API.md` |
+| Development harness, self-improvement, freeze period | `docs/HARNESS.md` |
+| Research claims and the evidence they need | `docs/RESEARCH_CONTRIBUTIONS.md` |
+| What was done before and what is in progress | `tasks/` |
+| Mistakes that keep coming back | `harness/lessons.md` |
+
+Update a document in the same change that makes it wrong:
+- `docs/srs/SRS.md`: requirement status.
+- `docs/design/<module>.md`: one file per module, not per task. Write or update it before the code.
+- `docs/adr/`: one file per decision that is hard to reverse. Do not rewrite an accepted one; add a new one that replaces it.
+- `docs/architecture/`: diagrams, saved as SVG.
+
+## Task records
+
+Record every task that changes this repository in `tasks/active/`, in English. Create the record before the first edit, keep its log current, and fill in the lessons before you report the result. The format is in `tasks/README.md`.
 
 ## Commands
 - `make verify`: must pass before you say anything is done
@@ -17,6 +45,66 @@ A platform that saves a solved k8s incident as a verified workflow and reuses it
 6. Do not put information about the evaluation apps (`social_network`, `astronomy_shop`) in prompts, workflows, or the Replay Lab.
 7. Do not leave Secret values in logs, run records, or prompts.
 
+## Coding principles
+
+From [karpathy-guidelines](https://github.com/multica-ai/andrej-karpathy-skills/blob/main/skills/karpathy-guidelines/SKILL.md) (MIT). They bias toward caution over speed. For trivial tasks, use judgment.
+
+### 1. Think before coding
+
+**Don't assume. Don't hide confusion. Surface tradeoffs.**
+
+- State your assumptions explicitly. If uncertain, ask.
+- If multiple interpretations exist, present them - don't pick silently.
+- If a simpler approach exists, say so. Push back when warranted.
+- If something is unclear, stop. Name what's confusing. Ask.
+
+### 2. Simplicity first
+
+**Minimum code that solves the problem. Nothing speculative.**
+
+- No features beyond what was asked.
+- No abstractions for single-use code.
+- No "flexibility" or "configurability" that wasn't requested.
+- No error handling for impossible scenarios.
+- If you write 200 lines and it could be 50, rewrite it.
+
+Ask yourself: "Would a senior engineer say this is overcomplicated?" If yes, simplify.
+
+### 3. Surgical changes
+
+**Touch only what you must. Clean up only your own mess.**
+
+When editing existing code:
+- Don't "improve" adjacent code, comments, or formatting.
+- Don't refactor things that aren't broken.
+- Match existing style, even if you'd do it differently.
+- If you notice unrelated dead code, mention it - don't delete it.
+
+When your changes create orphans:
+- Remove imports/variables/functions that YOUR changes made unused.
+- Don't remove pre-existing dead code unless asked.
+
+The test: every changed line should trace directly to the user's request.
+
+### 4. Goal-driven execution
+
+**Define success criteria. Loop until verified.**
+
+Transform tasks into verifiable goals:
+- "Add validation" → "Write tests for invalid inputs, then make them pass"
+- "Fix the bug" → "Write a test that reproduces it, then make it pass"
+- "Refactor X" → "Ensure tests pass before and after"
+
+For multi-step tasks, state a brief plan:
+
+```
+1. [Step] → verify: [check]
+2. [Step] → verify: [check]
+3. [Step] → verify: [check]
+```
+
+Strong success criteria let you loop independently. Weak criteria ("make it work") require constant clarification.
+
 ## How to work
 - Do one task number (T-xx) at a time. Do not make improvements outside its scope; list them under "Remaining issues" in the PR.
 - `domain/models.py`, `ports.py`, `db/migrations/`, and the API are contracts. To change one, tell the user why and get confirmation before implementing.
@@ -24,15 +112,10 @@ A platform that saves a solved k8s incident as a verified workflow and reuses it
 - Reproduce a bug with a failing test first.
 - Add `--context kind-onceops-<name>` to every command that changes a cluster.
 - Document only what is implemented. Call a plan a plan.
-
-## Where documents go
-- `docs/srs/`: requirements with IDs and status. Update the status when a task changes it.
-- `docs/adr/`: one file per decision. Do not rewrite an accepted one; add a new one that replaces it.
-- `docs/implementation/T-xx.md`: what a task will build, written before the code.
-- `docs/architecture/`: diagrams, saved as SVG.
+- A GitHub issue is optional. Do not create one unless the user asks.
 
 ## Language
 - Talk to the user in Korean.
 - Write what people read in Korean: `docs/`, `README.md`, `CONTRIBUTING.md`, `harness/lessons.md`, issues, commit messages, code comments.
-- Write what only Claude reads in English: this file, `.claude/`, and prompts and messages addressed to Claude.
+- Write what only Claude reads in English: this file, `.claude/`, `tasks/`, and prompts and messages addressed to Claude.
 - In PRs, use the English headings from `.github/pull_request_template.md` and write the content in Korean.

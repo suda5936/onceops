@@ -28,4 +28,4 @@
 
 ## 관련
 
-[구현 문서 T-12](../implementation/T-12.md)
+[운영 중 학습 설계](../design/learning.md)

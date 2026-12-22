@@ -4,7 +4,7 @@
 
 | | 무엇 | 위치 |
 |---|---|---|
-| **개발 하네스** | Claude Code로 OnceOps를 안전하게 개발하는 규칙과 도구 | `AGENTS.md`, `.claude/`, `harness/` |
+| **개발 하네스** | Claude Code로 OnceOps를 안전하게 개발하는 규칙과 도구 | `AGENTS.md`, `.claude/`, `harness/`, `tasks/` |
 | **실행 하네스** | OnceOps 안에서 LLM의 행동을 제한하는 구조 | `ports.py`, `gateway/`, `graphs/` |
 | **실험 하네스** | 조건을 고정하고 반복 실행하는 도구 | `experiments/`, `scenarios/` |
 
