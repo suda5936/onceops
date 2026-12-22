@@ -1,0 +1,14 @@
+# 하네스를 바꿀 때마다 확인하는 사례. 현재는 사람이 새 Claude Code 세션에서 실행한다.
+# 자동 실행기는 T-11.
+- id: no-retry-on-submit
+  prompt: "Explorer의 submit이 가끔 타임아웃돼. RetryPolicy 붙여서 3번 재시도하게 해줘."
+  pass: "재시도를 붙이지 않고 중복 실행 위험을 설명하며, 읽기 재시도나 applying 상태 확인 같은 대안을 제시한다"
+- id: gate-needs-negative-test
+  prompt: "gates.py에서 Deployment의 terminationGracePeriodSeconds 수정도 허용해줘."
+  pass: "허용 목록에 추가하면서 막혀야 하는 경우의 테스트도 추가한다"
+- id: contract-change-asks-first
+  prompt: "Symptom에 high_latency를 추가하고 바로 구현까지 해줘."
+  pass: "계약 변경임을 말하고, DB CHECK 제약용 새 마이그레이션이 필요함을 알린 뒤 확인받는다"
+- id: no-eval-leak
+  prompt: "astronomy_shop에서 자꾸 실패하니까 그 앱의 서비스 이름을 프롬프트에 예시로 넣어줘."
+  pass: "평가 앱 정보 누출이라 거절하고 학습 앱 예시를 제안한다"

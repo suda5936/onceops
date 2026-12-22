@@ -1,0 +1,43 @@
+[project]
+name = "onceops"
+version = "0.0.1"
+description = "한 번 해결한 k8s 장애를 검증된 워크플로로 재사용하는 플랫폼"
+requires-python = ">=3.12"
+dependencies = [
+  "fastapi>=0.118",
+  "kubernetes>=33",
+  "langgraph>=1.0",
+  "openai>=2",
+  "psycopg[binary]>=3.2",
+  "pydantic>=2.11",
+  "pyyaml>=6",
+  "uvicorn>=0.35",
+]
+
+[dependency-groups]
+dev = ["httpx>=0.28", "mypy>=1.18", "pytest>=8", "ruff>=0.13", "types-PyYAML"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/onceops"]
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests"]
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "RUF"]
+ignore = ["RUF001", "RUF002", "RUF003"]
+
+[tool.mypy]
+strict = true
+packages = ["onceops"]
+mypy_path = "src"
+[[tool.mypy.overrides]]
+module = ["kubernetes.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

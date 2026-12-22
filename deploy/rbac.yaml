@@ -1,0 +1,56 @@
+# 읽기와 쓰기를 다른 ServiceAccount로 나눈다. 대상 네임스페이스마다 적용한다.
+# Secret은 어느 쪽에도 권한을 주지 않는다.
+apiVersion: v1
+kind: Namespace
+metadata: {name: onceops}
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: onceops-explorer, namespace: onceops}
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: onceops-gateway, namespace: onceops}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata: {name: onceops-read}
+rules:
+  - apiGroups: [""]
+    resources: [services, pods, pods/log, events, configmaps, persistentvolumeclaims]
+    verbs: [get, list, watch]
+  - apiGroups: [apps]
+    resources: [deployments, replicasets]
+    verbs: [get, list, watch]
+  - apiGroups: [discovery.k8s.io]
+    resources: [endpointslices]
+    verbs: [get, list, watch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata: {name: onceops-write}
+rules:
+  - apiGroups: [""]
+    resources: [services]
+    verbs: [patch, create, delete] # delete는 직접 만든 리소스를 원복할 때만 사용
+  - apiGroups: [""]
+    resources: [configmaps]
+    verbs: [create, delete]
+  - apiGroups: [apps]
+    resources: [deployments]
+    verbs: [patch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: onceops-read, namespace: TARGET_NAMESPACE}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: onceops-read}
+subjects:
+  - {kind: ServiceAccount, name: onceops-explorer, namespace: onceops}
+  - {kind: ServiceAccount, name: onceops-gateway, namespace: onceops}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: onceops-write, namespace: TARGET_NAMESPACE}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: onceops-write}
+subjects:
+  - {kind: ServiceAccount, name: onceops-gateway, namespace: onceops}

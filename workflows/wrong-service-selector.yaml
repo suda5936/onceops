@@ -1,0 +1,14 @@
+# 사람이 작성한 예시. 테스트에서 Crystallizer 결과의 대역으로 쓴다.
+id: wrong-service-selector
+root_cause: Service selector가 어떤 파드와도 일치하지 않음
+symptom: no_ready_endpoints
+preconditions:
+  - {probe: exists, kind: Service, op: eq, expected: true}
+  - {probe: field, kind: Deployment, path: [status, readyReplicas], op: gt, expected: 0}
+discriminators:
+  # readiness 실패라면 selector와 일치하는 파드는 있으므로 여기서 걸러진다.
+  - {probe: selector_matches, kind: Service, op: eq, expected: 0}
+actions:
+  - {kind: Service, path: [spec, selector], value_from: workload_pod_labels}
+postconditions:
+  - {probe: ready_endpoints, kind: Service, op: gt, expected: 0}

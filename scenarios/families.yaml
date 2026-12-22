@@ -1,0 +1,24 @@
+# SREGym 문제 이름은 <유형>_<앱> 형식이다.
+# 1월 G0에서 커밋을 고정하고, 재현되지 않는 유형은 교체한다.
+sregym_commit: null
+train_app: hotel_reservation
+
+# 이름으로 추정한 묶음. 직접 주입해 실제 증상을 확인해야 한다(T-00).
+confusion_groups:
+  no_ready_endpoints:
+    [wrong_service_selector, missing_service, service_port_conflict, readiness_probe_misconfiguration]
+  restart_loop: [liveness_probe_misconfiguration, liveness_probe_too_aggressive]
+  not_starting:
+    [init_container_dependency_hang, missing_configmap, duplicate_pvc_mounts, sidecar_port_conflict]
+
+families:
+  wrong_service_selector: [hotel_reservation, social_network, astronomy_shop]
+  service_port_conflict: [hotel_reservation, social_network, astronomy_shop]
+  missing_service: [hotel_reservation, social_network, astronomy_shop]
+  readiness_probe_misconfiguration: [hotel_reservation, social_network, astronomy_shop]
+  liveness_probe_misconfiguration: [hotel_reservation, social_network, astronomy_shop]
+  liveness_probe_too_aggressive: [hotel_reservation, social_network, astronomy_shop]
+  sidecar_port_conflict: [hotel_reservation, social_network, astronomy_shop]
+  init_container_dependency_hang: [hotel_reservation, social_network, astronomy_shop]
+  duplicate_pvc_mounts: [hotel_reservation, social_network, astronomy_shop]
+  missing_configmap: [hotel_reservation, social_network]
