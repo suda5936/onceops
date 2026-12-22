@@ -35,7 +35,7 @@ Record every task that changes this repository in `tasks/active/`, in English. C
 After you open any PR, with or without a T-xx number, have the `reviewer` agent review it right away.
 - Give it the PR number and what the PR is for. Do not pass a model; its file sets the model and effort.
 - It posts the result on the PR. Do not edit or soften what it reports.
-- Fix every problem that blocks the merge, push, and have it check the fixes once more. Then report to the user.
+- Fix every problem that blocks the merge and push. Then continue the same reviewer, instead of starting a new one, to check only the fixes once. Report the result to the user.
 - Never merge. The user does.
 
 ## Commands
