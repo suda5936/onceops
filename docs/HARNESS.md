@@ -14,7 +14,8 @@
 flowchart LR
     T[작업의 조각 하나] --> I[구현<br/>메인 Claude]
     I --> V[make verify]
-    V --> R[검토<br/>reviewer]
+    V --> P[PR 생성]
+    P --> R[검토<br/>reviewer]
     R -->|문제 있음| I
     R -->|통과| H[사람이 병합]
     H --> L[자동 수집<br/>리뷰·CI 실패]
@@ -23,7 +24,8 @@ flowchart LR
 ```
 
 - **메인 Claude**가 구현한다. 직무별 에이전트를 많이 두지 않는다. 혼자 개발하는 규모에서는 전달 비용이 더 크기 때문이다. 기존 회사형 하네스에서는 PM이 작업 번호를 넘기는 프로젝트 하나로 넣으면 된다.
-- **reviewer**만 분리한다. 구현한 맥락을 모르는 상태에서 검토해야 실수를 잘 찾는다.
+- **reviewer**만 분리한다. 구현한 맥락을 모르는 상태에서 검토해야 실수를 잘 찾는다. PR을 올리면 Opus 5.6(effort high)으로 프로젝트 규칙과 Karpathy의 코딩 원칙 4개를 확인하고, 결과를 PR에 댓글로 남긴다. 이 댓글도 자가개선의 수집 대상이다. GitHub Actions가 만드는 주간 자동 PR은 reviewer를 거치지 않으므로 사람이 검토한다.
+- `.claude/`의 원본은 영어다. 사람이 읽을 한글판은 [`docs/claude-ko/`](claude-ko/agents/reviewer.md)에 둔다.
 - 규칙은 가능한 한 강한 수단으로 지킨다.
 
 | 강도 | 수단 | 현재 적용 |
@@ -113,4 +115,5 @@ Kelos의 `kelos-config-update`는 매일 PR 리뷰를 읽고 에이전트 지침
 - 확인함: Claude Code 세션에서 훅이 클러스터 변경 명령을 차단하고, 스킬 2개와 reviewer를 불러옴
 - 미구현: `evals.yaml` 자동 실행기(T-11), 실험 실행기(T-10)
 - 확인함: GitHub에서 CI 통과(PR #1)
+- 미확인: PR에 결과를 남기는 reviewer는 아직 실제 PR에서 돌려 보지 않았다
 - 미확인: 자가개선 자동화는 GitHub에서 돌려 본 적이 없다. 첫 실행에서 `claude-code-action`이 작업 폴더에 다른 파일을 남기지 않는지, 자동 PR에 CI 승인 버튼이 나타나는지 확인한다

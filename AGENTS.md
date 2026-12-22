@@ -30,6 +30,14 @@ Update a document in the same change that makes it wrong:
 
 Record every task that changes this repository in `tasks/active/`, in English. Create the record before the first edit, keep its log current, and fill in the lessons before you report the result. One task has one record, even when it takes several PRs. The format is in `tasks/README.md`.
 
+## Pull request review
+
+After you open any PR, with or without a T-xx number, have the `reviewer` agent review it right away.
+- Give it the PR number and what the PR is for. Do not pass a model; its file sets the model and effort.
+- It posts the result on the PR. Do not edit or soften what it reports.
+- Fix every problem that blocks the merge, push, and have it check the fixes once more. Then report to the user.
+- Never merge. The user does.
+
 ## Commands
 - `make verify`: must pass before you say anything is done
 - `make verify-db`: the same plus the PostgreSQL tests. Needs `make db-up`
@@ -121,5 +129,6 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 - Talk to the user in Korean.
 - Write what people read in Korean: `docs/`, `README.md`, `CONTRIBUTING.md`, `harness/lessons.md`, issues, commit messages, code comments.
 - Write what only Claude reads in English: this file, `.claude/`, `tasks/`, and prompts and messages addressed to Claude.
+- `docs/claude-ko/` holds Korean translations of files in `.claude/` for the user. Follow the English original. When you change an original that has a translation, update the translation in the same commit.
 - PR and commit titles follow `<type>: <summary in Korean> (T-xx)`. The types and rules are in `CONTRIBUTING.md` under "PR과 커밋 제목".
 - In PRs, use the English headings from `.github/pull_request_template.md` and write the content in Korean.

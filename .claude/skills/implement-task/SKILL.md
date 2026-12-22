@@ -17,7 +17,11 @@ description: Implements one task (T-xx) from CONTRIBUTING.md, one slice (PR) at 
 8. Turn what the slice must do into failing tests. The fake and the real implementation must pass the same tests.
 9. Write the simplest implementation that passes. Keep one behavior and its tests together, so that they become one commit.
 10. Make `make verify` pass.
-11. Have the `reviewer` agent review the change. Tell it which slice this is. Fix every problem that must block the merge.
-12. Update the requirement status in `docs/srs/SRS.md` and the status in the design document. If you made a decision that is hard to reverse, add an ADR in `docs/adr/`.
-13. If you fixed the same mistake repeatedly, add one line with evidence to `harness/lessons.md`.
-14. Update the log and lessons in the task record. Report what this slice does, which slices are left, and the remaining issues. Then stop. Do not start the next slice on your own. Commit and push only when the user asks.
+11. Update the requirement status in `docs/srs/SRS.md` and the status in the design document. If you made a decision that is hard to reverse, add an ADR in `docs/adr/`.
+12. If you fixed the same mistake repeatedly, add one line with evidence to `harness/lessons.md`.
+13. Update the log and lessons in the task record. Report what this slice does and the remaining issues. Commit, push, and open the PR only when the user asks.
+
+## After the PR is opened
+
+14. Follow "Pull request review" in `AGENTS.md`. Tell the reviewer which slice this is.
+15. Report the review result and which slices are left. Then stop. Do not start the next slice on your own.
