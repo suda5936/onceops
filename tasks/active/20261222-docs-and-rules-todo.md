@@ -1,6 +1,6 @@
 # PR format, document structure, and working rules
 
-- **Task**: requested by the user in three rounds
+- **Task**: requested by the user in four rounds
 - **Related**: `AGENTS.md`, `docs/design/README.md`, `docs/adr/README.md`, `docs/srs/SRS.md`
 - **Branch / PR**: `task/T-13-harness-automation`, [PR #1](https://github.com/suda5936/onceops/pull/1)
 
@@ -12,6 +12,8 @@ Round 2: follow the structure of [WOOWANGTHON_TEAM_18](https://github.com/woowan
 
 Round 3: a PR title format based on the same repository: `<type>: <summary> (T-xx)`.
 
+Round 4: commit titles use the same format as PR titles.
+
 ## Todo
 
 - [x] PR template, PR description, Claude-only files in English → verify: old and new rules compared line by line
@@ -22,6 +24,7 @@ Round 3: a PR title format based on the same repository: `<type>: <summary> (T-x
 - [x] Issues only when needed (files: `CONTRIBUTING.md`, `AGENTS.md`)
 - [x] Skills, reviewer, and links follow the new structure
 - [x] PR title format (files: `CONTRIBUTING.md`, `AGENTS.md`, PR template) → verify: PR #1 and the weekly automatic PR use it
+- [x] Commit titles in the same format (files: `CONTRIBUTING.md`, `AGENTS.md`, `harness-weekly.yaml`)
 
 ## Done when
 

@@ -122,7 +122,7 @@ jobs:
           git switch -c "$branch"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "하네스 개선 제안"
+          git commit -m "chore: 하네스 개선 제안"
           git push origin "$branch"
           touch "$proposal"
           sed 's/@/(at)/g' "$proposal" > "$RUNNER_TEMP/body.md"

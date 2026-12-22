@@ -9,6 +9,8 @@
 - 2026-12-22: "Record every task" in `AGENTS.md` would have made the weekly automatic run create files in `tasks/`, which the allowed-path check rejects. Excluded that run explicitly.
 - 2026-12-22: One line in the first version of these records was wrong: it said the fake cluster always had `readyReplicas`. `tests/fakes.py` leaves it out when nothing is ready. Fixed before the commit.
 - 2026-12-22: PR titles use the six types and the 70-character limit of the reference repository, with the task number in parentheses at the end. The commit title rule (`T-03: ...`) was left alone because the user asked only about PR titles.
+- 2026-12-22: Commit titles now follow the PR title format too. Commits already pushed keep their old titles, because changing them needs a force push.
+- 2026-12-22: The user finds bare T numbers confusing as tasks pile up. Added one line to the task list that explains them. Whether to drop them from titles is the user's decision.
 
 ## Lessons
 

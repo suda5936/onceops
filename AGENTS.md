@@ -118,5 +118,5 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 - Talk to the user in Korean.
 - Write what people read in Korean: `docs/`, `README.md`, `CONTRIBUTING.md`, `harness/lessons.md`, issues, commit messages, code comments.
 - Write what only Claude reads in English: this file, `.claude/`, `tasks/`, and prompts and messages addressed to Claude.
-- PR titles follow `<type>: <summary in Korean> (T-xx)`. The types and rules are in `CONTRIBUTING.md` under "PR 제목".
+- PR and commit titles follow `<type>: <summary in Korean> (T-xx)`. The types and rules are in `CONTRIBUTING.md` under "PR과 커밋 제목".
 - In PRs, use the English headings from `.github/pull_request_template.md` and write the content in Korean.
