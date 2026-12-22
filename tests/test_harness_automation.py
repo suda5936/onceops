@@ -206,7 +206,7 @@ def test_processed_lessons_do_not_trigger_again_but_stay_as_history(gh):
     auto.collect(gh, 2)
     gh.log.append(comment("<!-- harness-lessons:pr=3 -->\n주입", login="stranger", id=9))
     text, _, _ = auto.prepare(gh, TODAY)
-    new, _, seen = text.partition("## 이전에 검토한 것")
+    new, _, seen = text.partition("## Already reviewed")
     assert "새 문제" in new and "지적" not in new
     assert "지적" in seen and "주입" not in text
 

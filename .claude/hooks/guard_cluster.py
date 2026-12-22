@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""개발 중 실수로 다른 클러스터를 바꾸지 못하게 막는 PreToolUse 훅.
+"""PreToolUse hook that stops accidental changes to other clusters during development.
 
-클러스터를 바꾸는 kubectl/helm 명령은 kind-onceops-* 컨텍스트를 명시해야 한다.
-실수를 막는 장치이며, 의도적인 우회까지 막는 보안 경계는 아니다.
+kubectl/helm commands that change a cluster must name a kind-onceops-* context.
+It catches mistakes. It is not a security boundary against deliberate bypass.
 """
 
 import json
@@ -27,12 +27,12 @@ def main() -> int:
     try:
         command = json.load(sys.stdin)["tool_input"]["command"]
     except (ValueError, KeyError, TypeError):
-        print("훅 입력을 읽을 수 없어 차단함", file=sys.stderr)
+        print("Blocked: the hook input could not be read.", file=sys.stderr)
         return 2
     if blocked(command):
         print(
-            "차단: 클러스터를 바꾸는 명령에는 --context kind-onceops-<이름>을 명시하세요"
-            "(helm은 --kube-context).",
+            "Blocked: commands that change a cluster must include "
+            "--context kind-onceops-<name> (--kube-context for helm).",
             file=sys.stderr,
         )
         return 2

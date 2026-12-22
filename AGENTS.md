@@ -1,25 +1,38 @@
-# OnceOps 작업 규칙
+# OnceOps working rules
 
-한 번 해결한 k8s 장애를 검증된 워크플로로 재사용하는 플랫폼. 배경은 `docs/SPEC.md`, 작업 목록은 `CONTRIBUTING.md`에 있다.
+A platform that saves a solved k8s incident as a verified workflow and reuses it. Background is in `docs/SPEC.md`, the task list is in `CONTRIBUTING.md`.
 
-## 명령
-- `make verify`: 완료를 말하기 전에 반드시 통과시킨다
-- `make fmt`: 포맷과 자동 수정
-- `make openapi`: API를 바꾼 뒤 실행
+## Commands
+- `make verify`: must pass before you say anything is done
+- `make verify-db`: the same plus the PostgreSQL tests. Needs `make db-up`
+- `make fmt`: format and autofix
+- `make openapi`: run after changing the API
 
-## 절대 어기지 않는 것
-1. 클러스터 쓰기는 `gateway/service.py`를 통해서만 한다. 다른 모듈에 쓰기 클라이언트를 넣지 않는다.
-2. 조치 실행에 자동 재시도를 붙이지 않는다. LangGraph `RetryPolicy`와 Job 재시도도 포함한다. 결과를 모르면 `applying`으로 남긴다.
-3. 확인할 수 없는 것은 `UNKNOWN`이다. 실패나 성공으로 바꾸지 않는다.
-4. LLM 출력은 Pydantic 모델로만 받는다. LLM이 만든 코드나 셸 명령을 실행하지 않는다.
-5. `gateway/gates.py`에 장애 유형 이름을 쓰지 않는다. 허용 필드를 늘리면 막혀야 하는 경우의 테스트를 함께 추가한다.
-6. 평가용 앱(`social_network`, `astronomy_shop`)의 정보를 프롬프트, 워크플로, Replay Lab에 넣지 않는다.
-7. Secret 값을 로그, 실행 기록, 프롬프트에 남기지 않는다.
+## Never break these
+1. Write to the cluster only through `gateway/service.py`. Do not put a write client in any other module.
+2. Do not add automatic retries to action execution. This includes LangGraph `RetryPolicy` and Job retries. If the result is unknown, leave it as `applying`.
+3. What cannot be confirmed is `UNKNOWN`. Do not turn it into failure or success.
+4. Accept LLM output only as Pydantic models. Never run code or shell commands written by an LLM.
+5. Do not write incident type names in `gateway/gates.py`. When you widen the allowed fields, also add tests for the cases that must stay blocked.
+6. Do not put information about the evaluation apps (`social_network`, `astronomy_shop`) in prompts, workflows, or the Replay Lab.
+7. Do not leave Secret values in logs, run records, or prompts.
 
-## 작업 방식
-- 한 번에 작업 번호(T-xx) 하나만 한다. 범위 밖의 개선은 하지 않고 PR의 "남은 문제"에 적는다.
-- `domain/models.py`, `ports.py`, `db/migrations/`, API는 계약이다. 바꿔야 하면 구현 전에 사용자에게 이유를 말하고 확인받는다.
-- 이미 병합된 마이그레이션은 고치지 않고 새 파일을 추가한다.
-- 버그는 실패하는 테스트로 먼저 재현한다.
-- 클러스터를 바꾸는 명령에는 `--context kind-onceops-<이름>`을 붙인다.
-- 문서에는 구현된 것만 적는다. 계획은 계획이라고 쓴다.
+## How to work
+- Do one task number (T-xx) at a time. Do not make improvements outside its scope; list them under "Remaining issues" in the PR.
+- `domain/models.py`, `ports.py`, `db/migrations/`, and the API are contracts. To change one, tell the user why and get confirmation before implementing.
+- Do not edit a merged migration. Add a new file.
+- Reproduce a bug with a failing test first.
+- Add `--context kind-onceops-<name>` to every command that changes a cluster.
+- Document only what is implemented. Call a plan a plan.
+
+## Where documents go
+- `docs/srs/`: requirements with IDs and status. Update the status when a task changes it.
+- `docs/adr/`: one file per decision. Do not rewrite an accepted one; add a new one that replaces it.
+- `docs/implementation/T-xx.md`: what a task will build, written before the code.
+- `docs/architecture/`: diagrams, saved as SVG.
+
+## Language
+- Talk to the user in Korean.
+- Write what people read in Korean: `docs/`, `README.md`, `CONTRIBUTING.md`, `harness/lessons.md`, issues, commit messages, code comments.
+- Write what only Claude reads in English: this file, `.claude/`, and prompts and messages addressed to Claude.
+- In PRs, use the English headings from `.github/pull_request_template.md` and write the content in Korean.

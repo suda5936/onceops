@@ -1,13 +1,15 @@
 ---
 name: implement-task
-description: CONTRIBUTING.md의 작업(T-xx) 하나를 구현한다. "T-03 해줘"처럼 작업 번호로 요청할 때 사용.
+description: Implements one task (T-xx) from CONTRIBUTING.md. Use when the user asks by task number, such as "T-03 해줘".
 ---
-1. `CONTRIBUTING.md`에서 작업의 범위, 선행 작업, 완료 기준을 읽는다. 선행 작업이 끝나지 않았으면 멈추고 알린다.
-2. 관련 포트(`ports.py`)와 가짜 구현(`tests/fakes.py`)을 읽는다. 계약을 바꿔야 하면 여기서 사용자에게 확인받는다.
-3. `task/T-xx-<요약>` 브랜치를 만든다.
-4. 완료 기준을 실패하는 테스트로 옮긴다. 가짜 구현과 실제 구현이 같은 테스트를 통과해야 한다.
-5. 테스트가 통과하는 가장 단순한 구현을 한다.
-6. `make verify`를 통과시킨다.
-7. `reviewer` 에이전트에 검토를 맡기고, 병합을 막을 문제를 고친다.
-8. 반복해서 고친 실수가 있으면 `harness/lessons.md`에 근거와 함께 한 줄 추가한다.
-9. 완료 기준별 결과와 남은 문제를 보고한다. 커밋과 push는 사용자가 요청할 때만 한다.
+1. Read the task's scope, prerequisites, and completion criteria in `CONTRIBUTING.md`. If a prerequisite is not finished, stop and say so.
+2. Read `docs/implementation/T-xx.md`. If it does not exist, write it in Korean in the format described in `docs/implementation/README.md`.
+3. Read the related ports (`ports.py`) and fakes (`tests/fakes.py`). If a contract must change, get the user's confirmation here.
+4. Create a branch named `task/T-xx-<summary>`.
+5. Turn the completion criteria into failing tests. The fake and the real implementation must pass the same tests.
+6. Write the simplest implementation that passes.
+7. Make `make verify` pass.
+8. Have the `reviewer` agent review the change, and fix every problem that must block the merge.
+9. Update the requirement status in `docs/srs/SRS.md`. If you made a decision that is hard to reverse, add an ADR in `docs/adr/`.
+10. If you fixed the same mistake repeatedly, add one line with evidence to `harness/lessons.md`.
+11. Report the result for each completion criterion and the remaining issues. Commit and push only when the user asks.
