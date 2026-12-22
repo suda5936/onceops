@@ -1,0 +1,47 @@
+# Review the skeleton file by file before merging
+
+- **Task**: requested by the user
+- **Related**: every folder of the repository
+- **Branch / PR**: `task/T-13-harness-automation`, [PR #1](https://github.com/suda5936/onceops/pull/1)
+
+## Plan
+
+Go through the repository in folder order, one file at a time. For each file, report the findings and every other file the change affects: why it must change, what, and how. Edit only what the user approved.
+
+## Todo
+
+- [ ] `.claude`
+  - [x] `agents/reviewer.md`: review after the PR is opened, add the Karpathy principles, Opus 5.6 at high effort
+  - [x] `hooks/guard_cluster.py`: reads commands the way the shell does, and allows only listed read commands without a context
+  - [ ] `skills/implement-task/SKILL.md`
+  - [ ] `skills/improve-harness/SKILL.md`
+  - [ ] `settings.json`
+- [ ] `.github`
+- [ ] `db`, `deploy`
+- [ ] `docs`
+- [ ] `harness`, `scenarios`
+- [ ] `src`
+- [ ] `tasks`, `tests`, `workflows`
+- [ ] Files in the root folder
+
+## Done when
+
+- [ ] The user has gone through every file
+- [ ] The reviewer has run once on PR #1 and its blocking problems are fixed
+- [ ] `make verify-db` passes
+
+## Log
+
+- 2026-12-22: `reviewer.md` was written to run before the commit, but `git diff` does not show new files and the PR description did not exist yet. The user moved the review to after the PR is opened, which removes both problems.
+- 2026-12-22: Added the four principles of cs-karpathy-reviewer. Left out its two scripts after reading them: one warns about every `Protocol` in a file under 200 lines, so `ports.py` would always fail, and the other counts lines starting with `#` as noise, so every Markdown heading would.
+- 2026-12-22: Stated that the 7 rules win over the principles. Otherwise "error handling for impossible scenarios" could be used against `UNKNOWN` handling.
+- 2026-12-22: Each problem gets its own inline comment, because the collector keeps only 600 characters of a comment.
+- 2026-12-22: The user wants a Korean version of the reviewer file. It is in `docs/claude-ko/`, not in `.claude/agents/`, where it could be loaded as another agent.
+- 2026-12-22: The cluster hook blocked a command that only contained cluster commands as text. A review comment that quotes such a command would be blocked too. To be handled with `guard_cluster.py`.
+- 2026-12-22: The user asked that the reviewer not repeat what the implementing session and CI already check. It reads the CI result, never runs tests, and reports only behavior without a test. A second round continues the same reviewer and covers only the fixes.
+- 2026-12-22: The user wants the skeleton review in one file, not a new pair of files for each step. Merged the todo and lessons files into this one.
+- 2026-12-22: `guard_cluster.py` only searched for words. Of 46 command strings it judged 18 wrongly: 10 blocked although they were text or reads, 8 let through although they were writes. Added tests that failed on those 18, then replaced the hook. A list of read commands replaces the list of write commands, so an unknown subcommand is blocked.
+
+## Lessons
+
+- A list of what is forbidden misses new cases. A list of what is allowed does not. The Action Gateway already works this way.
