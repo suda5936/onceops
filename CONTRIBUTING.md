@@ -4,10 +4,20 @@
 
 ## 시작하기
 
-1. `make setup`으로 의존성을 설치하고 `make verify`를 통과시킨다. DB 테스트는 `TEST_DATABASE_URL`이 있을 때만 실행된다.
-2. `docs/SPEC.md` 1~6장을 읽는다.
-3. `tests/test_walking_skeleton.py`를 읽는다. 장애 하나가 처리되는 전체 흐름이 여기에 있다.
-4. 아래 표에서 선행 작업이 끝난 작업을 고른다.
+1. 커밋에 개인 메일이 남지 않게 한다. 이 저장소는 공개되어 있고, git은 커밋마다 `user.email`을 기록한다.
+   - 저장소 폴더에서 `git config user.email <GitHub ID 번호>+<아이디>@users.noreply.github.com`을 실행한다. 주소는 GitHub Settings → Emails에 있다.
+   - 같은 화면에서 "Block command line pushes that expose my email"을 켠다.
+2. [uv](https://docs.astral.sh/uv/)를 설치하고 `make setup`, `make verify`를 통과시킨다.
+3. DB와 클러스터까지 확인하려면 Docker, kind, kubectl, Helm을 설치한다.
+
+   | 명령 | 하는 일 |
+   |---|---|
+   | `make db-up` / `make db-down` | 테스트용 PostgreSQL 16을 켜고 끈다 |
+   | `make verify-db` | DB 테스트까지 포함해 `make verify`를 실행한다 |
+   | `make cluster-up` / `make cluster-down` | 개발용 kind 클러스터 `kind-onceops-dev`를 만들고 지운다 |
+4. `docs/SPEC.md` 1~6장을 읽는다.
+5. `tests/test_walking_skeleton.py`를 읽는다. 장애 하나가 처리되는 전체 흐름이 여기에 있다.
+6. 아래 표에서 선행 작업이 끝난 작업을 고른다.
 
 ## 담당 영역
 
@@ -37,6 +47,8 @@
 | T-09 | 조회·승인 API와 대시보드 | T-03 | 5월 이후 | **팀원** | 501 제거, OpenAPI와 응답 일치, 권한 확인 |
 | T-10 | 실험 실행기 | T-00, T-03 | 3~4월 | **팀원** | 중단 후 이어서 실행, 만료된 trial 회수, 결과 집계 |
 | T-11 | 하네스 평가 자동 실행 | - | 여유 시 | 미정 | `harness/evals.yaml`을 변경 전후로 실행하고 비교 |
+| T-12 | 운영 중 실패에서 배우기 | - | 1월 | 김현식 | [계획](docs/plans/T-12.md)에 있는 9개. 계약 변경은 확정, 구현 전 |
+| T-13 | 하네스 자가개선 자동화 | - | 이번 주 | 김현식 | 수집·동결·변경 범위를 테스트로 확인, 수동 실행 가능, GitHub에서 실제로 1회 실행 |
 
 팀원의 첫 작업은 **T-10**을 권한다. DB와 `matrix.py`만 알면 되고, LLM이나 클러스터 지식 없이 시작할 수 있다.
 
