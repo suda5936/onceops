@@ -1,6 +1,6 @@
 # PR format, document structure, and working rules
 
-- **Task**: requested by the user in two rounds
+- **Task**: requested by the user in three rounds
 - **Related**: `AGENTS.md`, `docs/design/README.md`, `docs/adr/README.md`, `docs/srs/SRS.md`
 - **Branch / PR**: `task/T-13-harness-automation`, [PR #1](https://github.com/suda5936/onceops/pull/1)
 
@@ -9,6 +9,8 @@
 Round 1: English PR headings with Korean content, English for files only Claude reads, and folders for SRS, ADR, implementation documents, and SVG diagrams.
 
 Round 2: follow the structure of [WOOWANGTHON_TEAM_18](https://github.com/woowangthon/WOOWANGTHON_TEAM_18). Module design documents replace the per-task implementation documents, and per-task notes move to `tasks/`. That repository records only work that spans several commits; the user wants every task recorded here.
+
+Round 3: a PR title format based on the same repository: `<type>: <summary> (T-xx)`.
 
 ## Todo
 
@@ -19,6 +21,7 @@ Round 2: follow the structure of [WOOWANGTHON_TEAM_18](https://github.com/woowan
 - [x] `tasks/` with templates and records for the work so far
 - [x] Issues only when needed (files: `CONTRIBUTING.md`, `AGENTS.md`)
 - [x] Skills, reviewer, and links follow the new structure
+- [x] PR title format (files: `CONTRIBUTING.md`, `AGENTS.md`, PR template) → verify: PR #1 and the weekly automatic PR use it
 
 ## Done when
 

@@ -126,5 +126,5 @@ jobs:
           git push origin "$branch"
           touch "$proposal"
           sed 's/@/(at)/g' "$proposal" > "$RUNNER_TEMP/body.md"
-          url=$(gh pr create --head "$branch" --base main --title "하네스 개선 제안" --body-file "$RUNNER_TEMP/body.md")
+          url=$(gh pr create --head "$branch" --base main --title "chore: 하네스 개선 제안" --body-file "$RUNNER_TEMP/body.md")
           finish "PR을 만듦: $url"
