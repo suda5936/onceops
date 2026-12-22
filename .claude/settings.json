@@ -1,16 +1,25 @@
 {
   "permissions": {
-    "deny": ["Read(./.env)", "Read(./**/*.kubeconfig)", "Bash(git push --force *)"]
+    "deny": [
+      "Read(./**/.env)",
+      "Read(./**/.env.local)",
+      "Read(./**/*.kubeconfig)",
+      "Read(~/.kube/**)",
+      "Bash(git *push* --force*)",
+      "Bash(git *push* -f*)",
+      "Bash(gh pr merge *)"
+    ]
   },
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "Bash",
+        "matcher": "Bash|mcp__terminal__run_in_terminal",
         "hooks": [
           {
             "type": "command",
             "command": "python3",
-            "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/guard_cluster.py"]
+            "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/guard_cluster.py"],
+            "onFailure": "block"
           }
         ]
       }

@@ -4,6 +4,8 @@ __pycache__/
 .mypy_cache/
 .ruff_cache/
 .env
+.env.*
+!.env.example
 *.kubeconfig
 .claude/settings.local.json
 /harness-run/

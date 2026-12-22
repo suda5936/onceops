@@ -10,19 +10,19 @@ Go through the repository in folder order, one file at a time. For each file, re
 
 ## Todo
 
-- [ ] `.claude`
+- [x] `.claude`
   - [x] `agents/reviewer.md`: review after the PR is opened, add the Karpathy principles, Opus 5.6 at high effort
   - [x] `hooks/guard_cluster.py`: reads commands the way the shell does, and allows only listed read commands without a context
   - [x] `skills/implement-task/SKILL.md`: task status in the task list, local commits per behavior, `make verify-db` for database changes
   - [x] `skills/improve-harness/SKILL.md`: skip clean reviews, allow `make fmt`, evaluation cases only for text changes, record what was applied or rejected
-  - [ ] `settings.json`
+  - [x] `settings.json`: wider deny rules, block when the hook fails, cover the app's terminal tool
 - [ ] `.github`
 - [ ] `db`, `deploy`
 - [ ] `docs`
 - [ ] `harness`, `scenarios`
 - [ ] `src`
 - [ ] `tasks`, `tests`, `workflows`
-- [ ] Files in the root folder
+- [ ] Files in the root folder (`.gitignore` and `.env.example` already done)
 
 ## Done when
 
@@ -44,6 +44,9 @@ Go through the repository in folder order, one file at a time. For each file, re
 - 2026-12-22: Walked `implement-task` through T-02 and T-03. The task list had no status, so a prerequisite could not be checked, and `make verify` passed T-03 with four database tests skipped. Fixed both.
 - 2026-12-22: Commits no longer need a request. The old rule came from the first version of the skill, not from the user. Push and PR still need one.
 - 2026-12-22: Ran the collector with the new reviewer output. A review that found nothing still started the weekly run, so every week with a PR would have cost tokens for no work. A review whose first line is `reviewer 자동 리뷰: PASS` is now skipped.
+- 2026-12-22: The forced push rule matched only one spelling and missed the form this session uses, with `-c` options before the subcommand. Tried the new rules live in a throwaway repository: both spellings, a PR merge, a read of `~/.kube`, and a cluster write through the app's terminal tool were blocked. A normal push and `kubectl get` still work. Blocking on a failed hook follows the docs and was not tried.
+- 2026-12-22: `main` has no protection on GitHub. Gave the user the steps, since repository settings are theirs to change.
+- 2026-12-22: The user added `.env.example`. It has one variable name and no value. `.env.local` was not ignored by git; now it is.
 
 ## Lessons
 
