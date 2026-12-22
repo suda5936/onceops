@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 500" width="1060" height="500" role="img" aria-label="개발 하네스 자가개선 (T-13)">
+  <style>
+    text { font-family: Pretendard, 'Noto Sans KR', 'Noto Sans CJK KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; fill: #1f2933; }
+    .h { font-size: 20px; font-weight: 700; }
+    .sub, .note { font-size: 13px; fill: #52606d; }
+    .t { font-size: 15px; font-weight: 600; text-anchor: middle; }
+    .d { font-size: 12px; fill: #52606d; text-anchor: middle; }
+    .l { font-size: 12px; fill: #334e68; text-anchor: middle; paint-order: stroke; stroke: #ffffff; stroke-width: 5px; stroke-linejoin: round; }
+    .z { font-size: 13px; font-weight: 600; fill: #52606d; }
+    .box { fill: #ffffff; stroke: #829ab1; stroke-width: 1.5; }
+    .llm { fill: #f1ecff; stroke: #7c5cc4; }
+    .write { fill: #ffebe6; stroke: #cf4a2a; }
+    .human { fill: #fff6d6; stroke: #b7862a; }
+    .ok { fill: #e3f6ea; stroke: #2f8a57; }
+    .todo { stroke-dasharray: 6 4; }
+    .zone { fill: #f5f7fa; stroke: #cbd2d9; stroke-width: 1.2; }
+    .e { fill: none; stroke: #52606d; stroke-width: 1.6; marker-end: url(#a); }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#52606d"/></marker>
+  </defs>
+  <rect width="1060" height="500" fill="#ffffff"/>
+  <g id="title">
+    <text class="h" x="30" y="38">개발 하네스 자가개선 (T-13)</text>
+    <text class="sub" x="30" y="60">LLM이 실행되는 단계와 저장소에 쓰는 단계를 나눈다. GitHub에서의 첫 실행은 확인 전이다.</text>
+  </g>
+  <g id="zones">
+    <rect class="zone" x="30" y="84" width="370" height="150" rx="10"/>
+    <text class="z" x="44" y="106">PR이 main에 병합될 때</text>
+    <rect class="zone" x="30" y="268" width="780" height="150" rx="10"/>
+    <text class="z" x="44" y="290">매주 월요일 09:00 · GitHub Actions</text>
+  </g>
+  <g id="edges">
+    <path class="e" d="M190 164 L238 164"/>
+    <path class="e" d="M310 202 L310 251 L14 251 L14 353 L48 353"/>
+    <path class="e" d="M210 353 L328 353"/>
+    <path class="e" d="M490 353 L618 353"/>
+    <path class="e" d="M780 353 L868 353"/>
+    <path class="e" d="M700 312 L700 164 L382 164"/>
+    <path class="e" d="M950 320 L950 72 L14 72 L14 164 L48 164"/>
+  </g>
+  <g id="nodes">
+    <rect class="box" x="50" y="126" width="140" height="76" rx="8"/>
+    <text class="t" x="120" y="153">수집</text>
+    <text class="d" x="120" y="171">협력자의 리뷰</text>
+    <text class="d" x="120" y="187">CI 실패</text>
+    <rect class="box" x="240" y="126" width="140" height="76" rx="8"/>
+    <text class="t" x="310" y="161">이슈</text>
+    <text class="d" x="310" y="179">harness-lessons</text>
+    <rect class="box" x="50" y="312" width="160" height="82" rx="8"/>
+    <text class="t" x="130" y="342">판단</text>
+    <text class="d" x="130" y="360">동결 기간·열린 PR</text>
+    <text class="d" x="130" y="376">새 내용이 있는지</text>
+    <rect class="box llm" x="330" y="312" width="160" height="82" rx="8"/>
+    <text class="t" x="410" y="342">개선</text>
+    <text class="d" x="410" y="360">improve-harness</text>
+    <text class="d" x="410" y="376">make verify</text>
+    <rect class="box write" x="620" y="312" width="160" height="82" rx="8"/>
+    <text class="t" x="700" y="342">제안</text>
+    <text class="d" x="700" y="360">검증 결과·변경 범위</text>
+    <text class="d" x="700" y="376">확인 후 PR 생성</text>
+    <rect class="box human" x="870" y="320" width="160" height="66" rx="8"/>
+    <text class="t" x="950" y="350">사람</text>
+    <text class="d" x="950" y="368">검토하고 병합</text>
+    <rect class="box " x="30" y="452" width="22" height="14" rx="3"/>
+    <text class="note" x="60" y="464">LLM 없음</text>
+    <rect class="box llm" x="161" y="452" width="22" height="14" rx="3"/>
+    <text class="note" x="191" y="464">LLM 사용, 저장소 쓰기 권한 없음</text>
+    <rect class="box write" x="449" y="452" width="22" height="14" rx="3"/>
+    <text class="note" x="479" y="464">저장소 쓰기 권한, LLM 없음</text>
+    <rect class="box human" x="703" y="452" width="22" height="14" rx="3"/>
+    <text class="note" x="733" y="464">사람</text>
+  </g>
+  <g id="labels">
+    <text class="l" x="200" y="255">모은 내용</text>
+    <text class="l" x="269" y="345">읽기 권한만</text>
+    <text class="l" x="554" y="345">변경안만 전달</text>
+    <text class="l" x="838" y="345">PR</text>
+    <text class="l" x="560" y="156">PR을 못 만들어도 제안은 남김</text>
+    <text class="l" x="640" y="76">병합하면 다시 수집</text>
+  </g>
+</svg>

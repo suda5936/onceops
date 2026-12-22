@@ -116,24 +116,9 @@ LLM 에이전트는 쿠버네티스 장애를 진단하고 고칠 수 있지만,
 
 ## 5. 시스템 구조
 
-```mermaid
-flowchart TD
-    D[Detector<br/>이벤트·상태 감시] --> S[Signature<br/>증상 구조화]
-    S --> R{Router<br/>적용 조건·판별 검사}
-    R -->|확실히 일치| W[Workflow Executor]
-    R -->|불일치 또는 불확실| E[Explorer<br/>LLM 에이전트]
-    W --> G[Action Gateway<br/>관문 3개]
-    E --> G
-    G -->|통과| K[(대상 클러스터)]
-    G -->|실패| H[사용자에게 변경안 제시]
-    K --> V{Verifier<br/>회복 확인}
-    V -->|워크플로 실패: 원복 후| E
-    V -->|탐색 성공| C[Crystallizer<br/>기록을 워크플로로 변환]
-    C --> L[Replay Lab<br/>격리 클러스터 재현 검증]
-    L -->|반례 발견| C
-    L -->|통과| DB[(Workflow Registry)]
-    DB --> R
-```
+![시스템 구성과 권한 경계](architecture/system-overview.svg)
+
+장애 처리와 승격의 자세한 흐름은 [아키텍처](architecture/README.md)에 있다.
 
 | 구성요소 | 책임 | LLM |
 |---|---|---|

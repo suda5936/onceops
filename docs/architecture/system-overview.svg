@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 640" width="1060" height="640" role="img" aria-label="시스템 구성과 권한 경계">
+  <style>
+    text { font-family: Pretendard, 'Noto Sans KR', 'Noto Sans CJK KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; fill: #1f2933; }
+    .h { font-size: 20px; font-weight: 700; }
+    .sub, .note { font-size: 13px; fill: #52606d; }
+    .t { font-size: 15px; font-weight: 600; text-anchor: middle; }
+    .d { font-size: 12px; fill: #52606d; text-anchor: middle; }
+    .l { font-size: 12px; fill: #334e68; text-anchor: middle; paint-order: stroke; stroke: #ffffff; stroke-width: 5px; stroke-linejoin: round; }
+    .z { font-size: 13px; font-weight: 600; fill: #52606d; }
+    .box { fill: #ffffff; stroke: #829ab1; stroke-width: 1.5; }
+    .llm { fill: #f1ecff; stroke: #7c5cc4; }
+    .write { fill: #ffebe6; stroke: #cf4a2a; }
+    .human { fill: #fff6d6; stroke: #b7862a; }
+    .ok { fill: #e3f6ea; stroke: #2f8a57; }
+    .todo { stroke-dasharray: 6 4; }
+    .zone { fill: #f5f7fa; stroke: #cbd2d9; stroke-width: 1.2; }
+    .e { fill: none; stroke: #52606d; stroke-width: 1.6; marker-end: url(#a); }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#52606d"/></marker>
+  </defs>
+  <rect width="1060" height="640" fill="#ffffff"/>
+  <g id="title">
+    <text class="h" x="30" y="38">시스템 구성과 권한 경계</text>
+    <text class="sub" x="30" y="60">클러스터를 바꿀 수 있는 것은 Action Gateway뿐이다.</text>
+  </g>
+  <g id="zones">
+    <rect class="zone" x="30" y="84" width="560" height="270" rx="10"/>
+    <text class="z" x="44" y="106">조사와 판단 · 읽기 전용 계정</text>
+    <rect class="zone" x="626" y="84" width="180" height="270" rx="10"/>
+    <text class="z" x="640" y="106">쓰기 계정</text>
+    <rect class="zone" x="30" y="420" width="560" height="128" rx="10"/>
+    <text class="z" x="44" y="442">승격</text>
+  </g>
+  <g id="edges">
+    <path class="e" d="M202 159 L234 159"/>
+    <path class="e" d="M386 159 L418 159"/>
+    <path class="e" d="M311 192 L311 291 L418 291"/>
+    <path class="e" d="M570 159 L642 159"/>
+    <path class="e" d="M570 291 L642 291"/>
+    <path class="e" d="M788 225 L870 225"/>
+    <path class="e" d="M716 324 L716 458"/>
+    <path class="e" d="M951 324 L951 384 L127 384 L127 326"/>
+    <path class="e" d="M495 324 L495 404 L127 404 L127 458"/>
+    <path class="e" d="M202 493 L234 493"/>
+    <path class="e" d="M386 493 L418 493"/>
+    <path class="e" d="M570 493 L608 493 L608 68 L311 68 L311 124"/>
+    <path class="e" d="M870 493 L790 493"/>
+  </g>
+  <g id="nodes">
+    <rect class="box todo" x="52" y="126" width="150" height="66" rx="8"/>
+    <text class="t" x="127" y="156">Detector</text>
+    <text class="d" x="127" y="174">장애 감지</text>
+    <rect class="box" x="236" y="126" width="150" height="66" rx="8"/>
+    <text class="t" x="311" y="156">Router</text>
+    <text class="d" x="311" y="174">적용 조건·판별 검사</text>
+    <rect class="box" x="420" y="126" width="150" height="66" rx="8"/>
+    <text class="t" x="495" y="156">Workflow Executor</text>
+    <text class="d" x="495" y="174">저장된 조치 실행</text>
+    <rect class="box llm" x="420" y="258" width="150" height="66" rx="8"/>
+    <text class="t" x="495" y="288">Explorer</text>
+    <text class="d" x="495" y="306">처음 보는 장애 조사</text>
+    <rect class="box" x="52" y="258" width="150" height="66" rx="8"/>
+    <text class="t" x="127" y="288">Verifier</text>
+    <text class="d" x="127" y="306">회복 확인</text>
+    <rect class="box write" x="644" y="126" width="144" height="198" rx="8"/>
+    <text class="t" x="716" y="198">Action Gateway</text>
+    <text class="d" x="716" y="216">1. 대상</text>
+    <text class="d" x="716" y="232">2. 의도 보존</text>
+    <text class="d" x="716" y="248">3. 되돌리기</text>
+    <text class="d" x="716" y="264">중복 실행 방지</text>
+    <rect class="box" x="872" y="126" width="158" height="198" rx="8"/>
+    <text class="t" x="951" y="206">대상 클러스터</text>
+    <text class="d" x="951" y="224">Service</text>
+    <text class="d" x="951" y="240">Deployment</text>
+    <text class="d" x="951" y="256">ConfigMap</text>
+    <rect class="box llm todo" x="52" y="460" width="150" height="66" rx="8"/>
+    <text class="t" x="127" y="490">Crystallizer</text>
+    <text class="d" x="127" y="508">워크플로 초안</text>
+    <rect class="box todo" x="236" y="460" width="150" height="66" rx="8"/>
+    <text class="t" x="311" y="490">Replay Lab</text>
+    <text class="d" x="311" y="508">격리 클러스터 재현</text>
+    <rect class="box todo" x="420" y="460" width="150" height="66" rx="8"/>
+    <text class="t" x="495" y="490">Workflow Registry</text>
+    <text class="d" x="495" y="508">PostgreSQL</text>
+    <rect class="box human" x="644" y="460" width="144" height="66" rx="8"/>
+    <text class="t" x="716" y="490">운영자</text>
+    <text class="d" x="716" y="508">변경안 결정</text>
+    <rect class="box todo" x="872" y="460" width="158" height="66" rx="8"/>
+    <text class="t" x="951" y="490">조회·승인 API</text>
+    <text class="d" x="951" y="508">쓰기 권한 없음</text>
+    <rect class="box " x="30" y="588" width="22" height="14" rx="3"/>
+    <text class="note" x="60" y="600">LLM 없음</text>
+    <rect class="box llm" x="161" y="588" width="22" height="14" rx="3"/>
+    <text class="note" x="191" y="600">LLM 사용</text>
+    <rect class="box write" x="292" y="588" width="22" height="14" rx="3"/>
+    <text class="note" x="322" y="600">쓰기 권한</text>
+    <rect class="box human" x="412" y="588" width="22" height="14" rx="3"/>
+    <text class="note" x="442" y="600">사람</text>
+    <rect class="box todo" x="498" y="588" width="22" height="14" rx="3"/>
+    <text class="note" x="528" y="600">실제 구현 전 (형식이나 가짜 구현만 있음)</text>
+  </g>
+  <g id="labels">
+    <text class="l" x="402" y="151">일치</text>
+    <text class="l" x="364" y="283">불일치·불확실</text>
+    <text class="l" x="829" y="217">통과</text>
+    <text class="l" x="716" y="428">막힘: 변경안만</text>
+    <text class="l" x="840" y="380">상태 읽기</text>
+    <text class="l" x="311" y="408">해결 기록</text>
+    <text class="l" x="402" y="485">통과</text>
+    <text class="l" x="440" y="72">검증된 워크플로</text>
+  </g>
+</svg>

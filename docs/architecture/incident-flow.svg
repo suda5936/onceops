@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 930" width="1060" height="930" role="img" aria-label="장애 하나를 처리하는 흐름">
+  <style>
+    text { font-family: Pretendard, 'Noto Sans KR', 'Noto Sans CJK KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; fill: #1f2933; }
+    .h { font-size: 20px; font-weight: 700; }
+    .sub, .note { font-size: 13px; fill: #52606d; }
+    .t { font-size: 15px; font-weight: 600; text-anchor: middle; }
+    .d { font-size: 12px; fill: #52606d; text-anchor: middle; }
+    .l { font-size: 12px; fill: #334e68; text-anchor: middle; paint-order: stroke; stroke: #ffffff; stroke-width: 5px; stroke-linejoin: round; }
+    .z { font-size: 13px; font-weight: 600; fill: #52606d; }
+    .box { fill: #ffffff; stroke: #829ab1; stroke-width: 1.5; }
+    .llm { fill: #f1ecff; stroke: #7c5cc4; }
+    .write { fill: #ffebe6; stroke: #cf4a2a; }
+    .human { fill: #fff6d6; stroke: #b7862a; }
+    .ok { fill: #e3f6ea; stroke: #2f8a57; }
+    .todo { stroke-dasharray: 6 4; }
+    .zone { fill: #f5f7fa; stroke: #cbd2d9; stroke-width: 1.2; }
+    .e { fill: none; stroke: #52606d; stroke-width: 1.6; marker-end: url(#a); }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#52606d"/></marker>
+  </defs>
+  <rect width="1060" height="930" fill="#ffffff"/>
+  <g id="title">
+    <text class="h" x="30" y="38">장애 하나를 처리하는 흐름</text>
+    <text class="sub" x="30" y="60">engine.py와 graphs/의 현재 동작이다. T-12에서 바꿀 내용은 넣지 않았다.</text>
+  </g>
+  <g id="zones">
+    <rect class="zone" x="30" y="262" width="440" height="500" rx="10"/>
+    <text class="z" x="44" y="284">재사용 · LLM 없음</text>
+    <rect class="zone" x="590" y="262" width="440" height="500" rx="10"/>
+    <text class="z" x="604" y="284">탐색 · LLM 사용</text>
+  </g>
+  <g id="edges">
+    <path class="e" d="M530 134 L530 152"/>
+    <path class="e" d="M405 196 L250 196 L250 298"/>
+    <path class="e" d="M655 196 L810 196 L810 298"/>
+    <path class="e" d="M250 356 L250 400"/>
+    <path class="e" d="M250 458 L250 496"/>
+    <path class="e" d="M350 328 L708 328"/>
+    <path class="e" d="M250 574 L250 638"/>
+    <path class="e" d="M160 536 L80 536 L80 828 L148 828"/>
+    <path class="e" d="M350 656 L500 656 L500 344 L708 344"/>
+    <path class="e" d="M350 430 L560 430 L560 816 L708 816"/>
+    <path class="e" d="M350 684 L540 684 L540 840 L708 840"/>
+    <path class="e" d="M810 356 L810 400"/>
+    <path class="e" d="M810 458 L810 496"/>
+    <path class="e" d="M810 574 L810 638"/>
+    <path class="e" d="M720 536 L640 536 L640 780 L250 780 L250 798"/>
+    <path class="e" d="M910 668 L1000 668 L1000 328 L912 328"/>
+    <path class="e" d="M910 430 L950 430 L950 828 L912 828"/>
+    <path class="e" d="M810 696 L810 798"/>
+  </g>
+  <g id="nodes">
+    <rect class="box" x="420" y="84" width="220" height="50" rx="8"/>
+    <text class="t" x="530" y="114">장애 발생</text>
+    <path class="box" d="M530 154 L655 196 L530 238 L405 196 Z"/>
+    <text class="t" style="font-size:13px" x="530" y="193">정확히 하나의</text>
+    <text class="t" style="font-size:13px" x="530" y="210">워크플로만 통과?</text>
+    <rect class="box" x="150" y="300" width="200" height="56" rx="8"/>
+    <text class="t" x="250" y="325">넣을 값 구하기</text>
+    <text class="d" x="250" y="343">클러스터에서 조회</text>
+    <rect class="box write" x="150" y="402" width="200" height="56" rx="8"/>
+    <text class="t" x="250" y="435">관문 확인 후 실행</text>
+    <path class="box" d="M250 498 L340 536 L250 574 L160 536 Z"/>
+    <text class="t" style="font-size:13px" x="250" y="541">회복했는가?</text>
+    <rect class="box write" x="150" y="640" width="200" height="56" rx="8"/>
+    <text class="t" x="250" y="673">원복</text>
+    <rect class="box llm" x="710" y="300" width="200" height="56" rx="8"/>
+    <text class="t" x="810" y="325">조치 하나 제안</text>
+    <text class="d" x="810" y="343">최대 3회, 없으면 사람에게 넘김</text>
+    <rect class="box write" x="710" y="402" width="200" height="56" rx="8"/>
+    <text class="t" x="810" y="435">관문 확인 후 실행</text>
+    <path class="box" d="M810 498 L900 536 L810 574 L720 536 Z"/>
+    <text class="t" style="font-size:13px" x="810" y="541">회복했는가?</text>
+    <rect class="box write" x="710" y="640" width="200" height="56" rx="8"/>
+    <text class="t" x="810" y="673">원복</text>
+    <rect class="box ok" x="150" y="800" width="200" height="56" rx="8"/>
+    <text class="t" x="250" y="833">회복 완료</text>
+    <rect class="box human" x="710" y="800" width="200" height="56" rx="8"/>
+    <text class="t" x="810" y="833">사람에게 넘김</text>
+    <rect class="box llm" x="30" y="894" width="22" height="14" rx="3"/>
+    <text class="note" x="60" y="906">LLM 사용</text>
+    <rect class="box write" x="161" y="894" width="22" height="14" rx="3"/>
+    <text class="note" x="191" y="906">Action Gateway를 거쳐 클러스터를 바꿈</text>
+    <rect class="box ok" x="527" y="894" width="22" height="14" rx="3"/>
+    <text class="note" x="557" y="906">정상 종료</text>
+    <rect class="box human" x="647" y="894" width="22" height="14" rx="3"/>
+    <text class="note" x="677" y="906">사람이 결정</text>
+  </g>
+  <g id="labels">
+    <text class="l" x="320" y="188">예</text>
+    <text class="l" x="735" y="188">아니오·불확실</text>
+    <text class="l" x="530" y="320">값을 못 구함</text>
+    <text class="l" x="250" y="610">아니오</text>
+    <text class="l" x="120" y="528">예</text>
+    <text class="l" x="500" y="520">원복한 뒤 탐색</text>
+    <text class="l" x="408" y="422">막힘·충돌</text>
+    <text class="l" x="420" y="700">원복 충돌</text>
+    <text class="l" x="810" y="610">아니오</text>
+    <text class="l" x="690" y="528">예</text>
+    <text class="l" x="1000" y="560">다시 제안</text>
+    <text class="l" x="940" y="422">막힘·충돌</text>
+    <text class="l" x="810" y="752">3회 모두 실패·원복 충돌</text>
+  </g>
+</svg>

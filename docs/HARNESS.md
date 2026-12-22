@@ -47,6 +47,8 @@ Kelos의 `kelos-config-update`는 매일 PR 리뷰를 읽고 에이전트 지침
 
 ### 자동화
 
+![개발 하네스 자가개선](architecture/harness-automation.svg)
+
 | 단계 | 언제 | 하는 일 | 쓰기 권한 | LLM |
 |---|---|---|---|---|
 | 수집 | PR이 `main`에 병합될 때 | 협력자의 리뷰와 CI 실패를 라벨이 `harness-lessons`인 이슈에 링크와 함께 남긴다 | 이슈 | 없음 |
@@ -110,4 +112,5 @@ Kelos의 `kelos-config-update`는 매일 PR 리뷰를 읽고 에이전트 지침
 - 구현됨: 규칙, 훅과 훅 테스트, reviewer, 스킬 2개, CI 정의, 실행 하네스의 뼈대, 자가개선 자동화(T-13)
 - 확인함: Claude Code 세션에서 훅이 클러스터 변경 명령을 차단하고, 스킬 2개와 reviewer를 불러옴
 - 미구현: `evals.yaml` 자동 실행기(T-11), 실험 실행기(T-10)
-- 미확인: GitHub Actions 실행. CI와 자가개선 자동화 모두 GitHub에서 돌려 본 적이 없다. 첫 실행에서 `claude-code-action`이 작업 폴더에 다른 파일을 남기지 않는지, 자동 PR에 CI 승인 버튼이 나타나는지 확인한다
+- 확인함: GitHub에서 CI 통과(PR #1)
+- 미확인: 자가개선 자동화는 GitHub에서 돌려 본 적이 없다. 첫 실행에서 `claude-code-action`이 작업 폴더에 다른 파일을 남기지 않는지, 자동 PR에 CI 승인 버튼이 나타나는지 확인한다
