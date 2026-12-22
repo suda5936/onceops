@@ -45,3 +45,4 @@ Go through the repository in folder order, one file at a time. For each file, re
 ## Lessons
 
 - A list of what is forbidden misses new cases. A list of what is allowed does not. The Action Gateway already works this way.
+- Commit only when the full check has passed. `make verify-db` failed on formatting once, and the commit still went out because the commands were joined with `;`.

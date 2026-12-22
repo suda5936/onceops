@@ -42,7 +42,7 @@ def test_cluster_writes_need_a_dev_context(command: str, code: int):
         'gh pr comment 1 --body "kubectl apply 앞에 context가 없음"',
         "gh pr comment 1 --body '`kubectl apply`를 쓴다'",
         "cat > a.md <<'EOF'\nkubectl apply -f x.yaml\nEOF\nls",
-        "gh api x --input - <<'X'\n{\"body\": \"kubectl 로 delete 하면\"}\nX",
+        'gh api x --input - <<\'X\'\n{"body": "kubectl 로 delete 하면"}\nX',
         # 읽기만 한다
         "kubectl get pods -n create",
         "kubectl -n delete get pods",
