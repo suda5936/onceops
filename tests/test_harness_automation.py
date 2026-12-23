@@ -1,6 +1,7 @@
 """하네스 자가개선의 근거로 무엇을 모으는지."""
 
 import importlib.util
+import subprocess
 
 import pytest
 import yaml
@@ -197,6 +198,50 @@ def test_pr_recorded_in_a_second_issue_is_not_collected_again(gh):
     assert auto.collect(gh, 2) == "이미 수집한 PR"
 
 
+@pytest.mark.parametrize("numbers", [[3, 5], []])
+def test_pushed_commit_is_traced_to_its_pull_requests(gh, numbers):
+    """PR 없이 push한 커밋에는 GitHub가 빈 목록을 준다."""
+    gh.data["commits/abc/pulls"] = [{"number": n} for n in numbers]
+    assert auto.merged_prs(gh, "abc") == numbers
+
+
+# --- 명령 ---
+
+
+@pytest.fixture
+def cli(gh, monkeypatch) -> None:
+    monkeypatch.setattr(auto, "GhCli", lambda repo: gh)
+    monkeypatch.setenv("GITHUB_REPOSITORY", gh.repo)
+    monkeypatch.delenv("GITHUB_SHA", raising=False)  # CI에는 이미 설정돼 있다
+
+
+@pytest.mark.parametrize("numbers", [[3], [3, 5], []])
+def test_push_collects_the_pull_requests_of_the_commit(cli, gh, monkeypatch, numbers):
+    monkeypatch.setenv("GITHUB_SHA", "abc")
+    gh.data["commits/abc/pulls"] = [{"number": n} for n in numbers]
+    for n in numbers:
+        gh.data[f"pulls/{n}/reviews"] = [comment("지적")]
+    assert auto.main([]) == 0
+    marks = [c["body"].split("\n")[0] for c in gh.log]
+    assert marks == [f"<!-- harness-lessons:pr={n} -->" for n in numbers]
+    assert numbers or gh.issues == []
+
+
+@pytest.mark.parametrize("sha", [None, "abc"])
+def test_manual_start_collects_only_the_given_number(cli, gh, monkeypatch, sha):
+    """Actions는 수동 실행에도 GITHUB_SHA를 설정한다."""
+    if sha:
+        monkeypatch.setenv("GITHUB_SHA", sha)
+    gh.data = {
+        "commits/abc/pulls": [{"number": 3}],
+        "pulls/3/reviews": [comment("지적")],
+        "pulls/7/reviews": [comment("지적")],
+    }
+    assert auto.main(["7"]) == 0
+    [saved] = gh.log
+    assert saved["body"].startswith("<!-- harness-lessons:pr=7 -->")
+
+
 # --- 워크플로 ---
 
 
@@ -215,3 +260,22 @@ def test_pr_code_is_never_checked_out_with_write_access():
 
 def test_collection_can_be_started_by_hand():
     assert "workflow_dispatch" in workflow("harness-collect")[True]  # YAML 1.1은 on을 True로 읽는다
+
+
+def test_collection_starts_on_push_to_main():
+    """pull_request_target은 공개 저장소에서 기본으로 차단돼 startup_failure로 끝난다."""
+    loaded = workflow("harness-collect")
+    assert set(loaded[True]) == {"push", "workflow_dispatch"}
+    assert loaded[True]["push"] == {"branches": ["main"]}
+    # push에는 없는 값이다. 조건에 남으면 job을 건너뛴다.
+    assert "github.event.pull_request" not in str(loaded)
+    job = loaded["jobs"]["collect"]
+    [step] = [s for s in job["steps"] if "harness/automation.py" in s.get("run", "")]
+    assert (job.get("env", {}) | step.get("env", {}))["PR"] == "${{ inputs.pr }}"
+    # push에는 번호가 없다. 빈 문자열이 인자로 넘어가면 명령이 실패한다.
+    script = 'python3() { printf "%s\\n" "$@"; }\n' + step["run"]
+    for pr, args in (("", []), ("7", ["7"])):
+        done = subprocess.run(
+            ["bash", "-ec", script], env={"PR": pr}, capture_output=True, text=True, check=True
+        )
+        assert done.stdout.splitlines() == ["harness/automation.py", *args]
