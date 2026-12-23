@@ -43,7 +43,15 @@ def test_cluster_writes_need_a_dev_context(command: str, code: int):
         "gh pr comment 1 --body '`kubectl apply`를 쓴다'",
         "cat > a.md <<'EOF'\nkubectl apply -f x.yaml\nEOF\nls",
         'gh api x --input - <<\'X\'\n{"body": "kubectl 로 delete 하면"}\nX',
+        "cat >> a.sh <<'EOF'\nkubectl delete pod a\nEOF",
+        # 도구 이름이 읽거나 출력하는 명령의 인자다
+        "grep -rn kubectl docs",
+        "git grep -n kubectl -- docs",
+        "which kubectl helm kind",
+        "ls -l ~/.local/bin/kubectl ~/.local/bin/helm",
+        "echo kubectl delete 는 위험하다",
         # 읽기만 한다
+        "kubectl -v 6 get pods",
         "kubectl get pods -n create",
         "kubectl -n delete get pods",
         "kubectl rollout status deploy/a",
@@ -86,6 +94,19 @@ def test_text_and_reads_are_not_blocked(command: str):
         "bash <<'EOF'\nkubectl delete po a\nEOF",
         "kubectl apply -f - <<'EOF'\nkind: Service\nEOF",
         "echo it's; kubectl delete po a",
+        # 따옴표 안의 글을 셸이 실행한다
+        "bash -lc 'kubectl delete pod a'",
+        "eval 'kubectl delete pod a'",
+        "ssh host 'kubectl delete pod a'",
+        # 읽는 명령의 인자를 봐주더라도 실행되는 것은 계속 막아야 한다
+        "for p in a b; do kubectl delete pod $p; done",
+        "if true; then kubectl delete pod a; fi",
+        "sudo kubectl delete pod a",
+        "timeout 30 kubectl delete pod a",
+        "grep x f | xargs kubectl delete pod",
+        "grep x f; kubectl delete pod a",
+        'git log "$(kubectl delete pod a)"',
+        "/bin/bash <<'EOF'\nkubectl delete pod a\nEOF",
     ],
 )
 def test_writes_are_blocked_in_any_form(command: str):

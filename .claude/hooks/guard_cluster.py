@@ -24,10 +24,17 @@ READ_ONLY = {
     },
 }
 CONTEXT_FLAGS = ("--context", "--kube-context")
-VALUE_FLAGS = (*CONTEXT_FLAGS, "-n", "--namespace", "--kubeconfig", "-s", "--server")
+VALUE_FLAGS = (*CONTEXT_FLAGS, "-n", "--namespace", "--kubeconfig", "-s", "--server", "-v")
 DEV_CONTEXT = re.compile(r"kind-onceops-[a-z0-9-]+")
-# A here-document is text, unless a shell reads it.
-HEREDOC = re.compile(r"^(?!.*\b(?:ba|z)?sh\b)(.*<<-?\s*(['\"]?)(\w+)\2.*\n)(?s:.*?)^\s*\3$", re.M)
+# These run a quoted string as a command.
+SHELLS = {"bash", "eval", "sh", "ssh", "zsh"}
+# These only read or print their arguments.
+TEXT_COMMANDS = {"cat", "echo", "gh", "git", "grep", "ls", "man", "printf", "rg", "type", "which"}
+# A here-document is text, unless a shell reads it. A file name such as run.sh is not a shell.
+HEREDOC = re.compile(
+    r"^(?!.*(?<![\w.-])(?:ba|s|z)?sh(?![\w.-]))(.*<<-?\s*(['\"]?)(\w+)\2.*\n)(?s:.*?)^\s*\3$",
+    re.M,
+)
 
 
 def commands(text: str) -> list[list[str]]:
@@ -37,25 +44,31 @@ def commands(text: str) -> list[list[str]]:
     lexer.whitespace, lexer.whitespace_split, lexer.commenters = " \t\r", True, ""
     try:
         words = list(lexer)
-    except ValueError:
-        words = text.split()
+    except ValueError:  # quotes do not match, so only split at the separators
+        return [part.split() for part in re.split(r"[();<>|&\n]", text)]
     found: list[list[str]] = [[]]
-    for previous, word in zip(["", *words], words, strict=False):
+    for word in words:
         if word and set(word) <= set("();<>|&\n"):
             found.append([])
-        elif " " in word and (previous == "-c" or "$(" in word):
-            found += [*commands(word), []]
-        else:
-            found[-1].append(word)
+            continue
+        if " " in word and ("$(" in word or not SHELLS.isdisjoint(names(found[-1]))):
+            found[-1:-1] = commands(word)
+        found[-1].append(word)
     return found
 
 
+def names(command: list[str]) -> list[str]:
+    return [word.rsplit("/", 1)[-1] for word in command]
+
+
 def needs_context(command: list[str]) -> bool:
-    names = [word.rsplit("/", 1)[-1] for word in command]
-    tool = next((name for name in names if name in READ_ONLY), None)
+    tool = next((name for name in names(command) if name in READ_ONLY), None)
     if tool is None:
         return False
-    context, args, words = "", [], iter(command[names.index(tool) + 1 :])
+    position = names(command).index(tool)
+    if not TEXT_COMMANDS.isdisjoint(names(command[:position])):
+        return False
+    context, args, words = "", [], iter(command[position + 1 :])
     for word in words:
         if word.startswith("#"):
             break
