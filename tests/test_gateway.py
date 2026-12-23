@@ -130,6 +130,24 @@ def test_same_attempt_is_rolled_back_once(cluster):
     assert cluster.writes == 2  # 적용 한 번, 원복 한 번
 
 
+def test_late_rollback_keeps_the_result_of_the_finished_one(cluster, monkeypatch):
+    ledger = MemoryLedger()
+    late, other = (Gateway(cluster, cluster, ledger) for _ in range(2))
+    key = late.submit(RUN, 0, svc()).key
+    undo = cluster.undo
+
+    # 늦은 원복이 applied를 읽은 뒤, 쓰기 전에 다른 원복이 끝난다
+    def undo_after_the_other(record):
+        monkeypatch.setattr(cluster, "undo", undo)
+        other.rollback(key)
+        undo(record)
+
+    monkeypatch.setattr(cluster, "undo", undo_after_the_other)
+    assert late.rollback(key).status is AttemptStatus.ROLLED_BACK
+    assert ledger.get(key).status is AttemptStatus.ROLLED_BACK
+    assert cluster.writes == 2  # 늦은 원복은 쓰지 않는다
+
+
 @pytest.fixture
 def cluster_with_password(cluster) -> FakeCluster:
     spec = cluster.objects[probe_change().ref]["spec"]["template"]["spec"]

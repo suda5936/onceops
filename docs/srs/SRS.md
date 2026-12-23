@@ -91,7 +91,7 @@ OnceOps는 한 번 해결한 쿠버네티스 장애를 검증된 워크플로로
 | FR-401 | 허용한 필드만 바꾸거나 만든다. 요청한 대상과 매니페스트가 다르거나 바뀌는 것이 없으면 막는다 | 일부 | 수정은 `test_blocked_changes_are_proposed_not_applied`, `test_allowed_changes_are_applied`로 확인. 생성 요청의 내용, `hostPort`, 변경 없는 요청은 T-14 |
 | FR-402 | [SPEC 4.2](../SPEC.md#42-관문)에 따라 근거가 확인된 값만 적용한다 | 일부 | replica 0, probe 제거, 기록이 없는 이미지는 `test_blocked_changes_are_proposed_not_applied`로 확인. 나머지 규칙은 T-14 |
 | FR-403 | ConfigMap은 같은 리소스에서 이전에 관측한 내용으로만 복원한다 | 일부 | `test_configmap_can_only_be_restored_from_observed_content`. 다른 네임스페이스의 내용과 `binaryData`는 T-14 |
-| FR-404 | GitOps가 관리하는 리소스는 직접 바꾸지 않는다 | 구현 | `test_gitops_managed_resource_is_only_proposed` |
+| FR-404 | GitOps가 관리하는 리소스는 직접 바꾸지 않는다 | 일부 | `test_gitops_managed_resource_is_only_proposed`. Argo CD 2.x의 기본 레이블은 알아보지 못한다 ([#15](https://github.com/suda5936/onceops/issues/15)). 승인해도 실행하지 않게 관문 1로 옮기는 것은 T-14 |
 | FR-405 | 관문에서 막히면 다른 방법을 시도하지 않고 사람에게 넘긴다 | 구현 | `test_blocked_change_is_handed_to_human_not_retried` |
 | FR-406 | 같은 단계의 조치는 한 번만 실행하고, 재시작해도 같은 장애를 다시 처리하지 않는다 | 일부 | `test_same_step_is_executed_once`, `test_action_key_can_be_reserved_only_once`, `test_restart_after_write_does_not_write_again`. 재사용 도중 멈춘 경우는 T-03 |
 | FR-407 | 적용이나 원복 도중에 멈춘 조치는 다시 실행하지 않고 결과를 모르는 상태로 남긴다 | 일부 | 적용은 `test_crash_after_write_is_not_executed_again`. 원복과 시간 초과는 T-02 |

@@ -25,7 +25,7 @@
 - 조치를 기록하기 전에 `RunStore.start`로 실행을 만든다. `action_attempts`가 `runs`의 행을 참조하기 때문이다.
 - `start`가 `False`면 이전 실행이 중단된 것이다. 다시 실행하지 않고 사람에게 넘긴다.
 - 조사 단계와 토큰은 `Investigator`가 LLM을 부를 때마다 `RunStore`에 직접 기록한다.
-- 실행이 끝나면 `RunResult.recovery`를 `runs.status`에 그대로 적는다. 회복을 확인하지 않았으면(`None`) 결과를 모르는 조치가 남아 있을 때는 `unknown`, 아니면 `not_recovered`다.
+- 실행이 끝나면 `RunResult.recovery`를 `runs.status`에 그대로 적는다. 회복을 확인하지 않았으면(`None`) `unknown`이다. 충돌처럼 다른 주체가 그사이 고쳤을 수도 있어 실패로 적지 않는다.
 - 막힌 조치는 `ProposalStore`에 등록한다. 목록 조회와 결정 저장은 화면에 필요한 모양이 정해지는 T-09에서 정한다.
 
 ### 재사용 (`WorkflowExecutor`)
