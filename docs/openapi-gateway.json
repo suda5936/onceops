@@ -3,34 +3,15 @@
     "schemas": {
       "Attempt": {
         "additionalProperties": false,
+        "description": "조치 하나의 기록. 비밀값이 섞일 수 있는 변경 전후 상태는 AttemptRecord에만 둔다.",
         "properties": {
-          "after": {
-            "anyOf": [
-              {
-                "additionalProperties": {
-                  "$ref": "#/components/schemas/JsonValue"
-                },
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "After"
-          },
-          "before": {
-            "anyOf": [
-              {
-                "additionalProperties": {
-                  "$ref": "#/components/schemas/JsonValue"
-                },
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Before"
+          "diff": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Diff",
+            "type": "array"
           },
           "gates": {
             "items": {
@@ -61,7 +42,19 @@
             ],
             "title": "Request"
           },
+          "resolved_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resolved By"
+          },
           "run_id": {
+            "format": "uuid",
             "title": "Run Id",
             "type": "string"
           },
@@ -89,6 +82,8 @@
           "proposed",
           "applying",
           "applied",
+          "not_applied",
+          "rolling_back",
           "rolled_back",
           "rollback_conflict"
         ],
@@ -158,6 +153,16 @@
         "type": "object"
       },
       "JsonValue": {},
+      "Observation": {
+        "description": "결과를 모르는 조치를 사람이 확인할 때 보여주는 비교 결과. 참고용이며 확정이 아니다.",
+        "enum": [
+          "matches_before",
+          "matches_after",
+          "other"
+        ],
+        "title": "Observation",
+        "type": "string"
+      },
       "PatchField": {
         "additionalProperties": false,
         "properties": {
@@ -261,6 +266,27 @@
         "title": "Ref",
         "type": "object"
       },
+      "ResolveRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "by": {
+            "minLength": 1,
+            "title": "By",
+            "type": "string"
+          },
+          "written": {
+            "description": "쓰기나 원복이 클러스터에 반영됐는지 사람이 확인한 결과",
+            "title": "Written",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "written",
+          "by"
+        ],
+        "title": "ResolveRequest",
+        "type": "object"
+      },
       "SubmitRequest": {
         "additionalProperties": false,
         "properties": {
@@ -283,6 +309,7 @@
             "title": "Action"
           },
           "run_id": {
+            "format": "uuid",
             "title": "Run Id",
             "type": "string"
           },
@@ -418,6 +445,301 @@
           }
         ],
         "summary": "Submit"
+      }
+    },
+    "/internal/v1/attempts/{key}/approve": {
+      "post": {
+        "description": "사람이 승인한 조치를 실행한다. 승인 기록이 없거나 리소스가 바뀌었으면 409.",
+        "operationId": "approve_internal_v1_attempts__key__approve_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Attempt"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Implemented"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Approve"
+      }
+    },
+    "/internal/v1/attempts/{key}/observation": {
+      "get": {
+        "description": "지금 리소스를 변경 전후와 비교한다. 참고용이며 상태를 바꾸지 않는다.",
+        "operationId": "observe_internal_v1_attempts__key__observation_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Observation"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Implemented"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Observe"
+      }
+    },
+    "/internal/v1/attempts/{key}/resolve": {
+      "post": {
+        "description": "결과를 모르는 조치를 확정한다. applying이나 rolling_back이 아니면 409.",
+        "operationId": "resolve_internal_v1_attempts__key__resolve_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResolveRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Attempt"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Implemented"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Resolve"
       }
     },
     "/internal/v1/attempts/{key}/rollback": {

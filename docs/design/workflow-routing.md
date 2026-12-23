@@ -30,6 +30,10 @@
 - 값의 종류가 달라 비교할 수 없다 (문자열과 숫자의 크기 비교 등)
 - 이름에 쓴 변수의 값이 없다
 
+### 파드를 세는 기준
+
+`selector_matches`는 끝난 파드(`Succeeded`, `Failed`)와 삭제 중인 파드를 세지 않는다. 세면 끊어진 selector가 "일치하는 파드 있음"으로 보여 판별이 틀린다. 거르는 것은 `ClusterReader.list_pods`의 계약이다.
+
 ### 값 구하기
 
 워크플로에는 값이 아니라 resolver 이름만 저장한다. 현재 등록된 것은 Deployment의 파드 레이블을 읽는 `workload_pod_labels` 하나다. 값을 구하지 못하면 조치를 하나도 실행하지 않고 Explorer로 넘긴다.
@@ -42,6 +46,6 @@
 
 ## 알려진 한계
 
-- 준비된 replica가 0이면 `readyReplicas` 필드 자체가 없어 검사가 `UNKNOWN`이 된다. [운영 중 학습](learning.md)에서 새 검사를 추가한다 (T-12).
+- 준비된 replica가 0이면 `readyReplicas` 필드 자체가 없어 검사가 `UNKNOWN`이 된다. 이를 0으로 보는 검사 `ready_replicas`는 이름만 있고, 구현할 때까지 항상 `UNKNOWN`이다 (T-12, [운영 중 학습](learning.md)).
 - `workload_pod_labels`는 Service와 **이름이 같은** Deployment만 찾는다 ([#6](https://github.com/suda5936/onceops/issues/6)).
 - 같은 원인의 워크플로가 둘 등록되면 둘 다 쓰이지 않는다. T-12가 중복을 줄이지만 다 막지는 못한다 ([#9](https://github.com/suda5936/onceops/issues/9)).

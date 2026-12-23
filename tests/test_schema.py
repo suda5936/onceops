@@ -9,15 +9,31 @@ import psycopg
 import pytest
 
 from conftest import ROOT
-from onceops.domain.models import AttemptStatus, CaseKind, Symptom, WorkflowStatus
+from onceops.domain.models import (
+    AttemptStatus,
+    CaseKind,
+    IncidentStatus,
+    RunKind,
+    RunStatus,
+    Symptom,
+    WorkflowStatus,
+)
 
 SQL = (ROOT / "db/migrations/0001_init.sql").read_text(encoding="utf-8")
+# 모델에는 있지만 DB에는 아직 없는 값. T-03이 0002 마이그레이션을 쓰면서 비운다.
+WAITING_FOR_T03 = {
+    ("action_attempts", "status"): {"rolling_back", "not_applied"},
+    ("runs", "status"): {"unknown"},
+}
 
 
 @pytest.mark.parametrize(
     ("table", "column", "enum"),
     [
         ("incidents", "symptom", Symptom),
+        ("incidents", "status", IncidentStatus),
+        ("runs", "kind", RunKind),
+        ("runs", "status", RunStatus),
         ("workflows", "symptom", Symptom),
         ("workflows", "status", WorkflowStatus),
         ("action_attempts", "status", AttemptStatus),
@@ -27,7 +43,10 @@ SQL = (ROOT / "db/migrations/0001_init.sql").read_text(encoding="utf-8")
 def test_allowed_values_match_domain(table: str, column: str, enum: type[StrEnum]):
     body = re.search(rf"CREATE TABLE {table} \((.*?)\n\);", SQL, re.S).group(1)
     values = re.search(rf"CHECK \({column} IN \((.*?)\)\)", body, re.S).group(1)
-    assert set(re.findall(r"'(\w+)'", values)) == {e.value for e in enum}
+    allowed = set(re.findall(r"'(\w+)'", values))
+    waiting = WAITING_FOR_T03.get((table, column), set())
+    assert not allowed & waiting
+    assert allowed | waiting == {e.value for e in enum}
 
 
 @pytest.fixture

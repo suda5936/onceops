@@ -16,10 +16,11 @@ from onceops.api.schemas import (
     Page,
     Problem,
     Proposal,
+    Resolution,
     WorkflowDetail,
     WorkflowSummary,
 )
-from onceops.domain.models import Symptom, WorkflowStatus
+from onceops.domain.models import Attempt, Symptom, WorkflowStatus
 
 Cursor = Annotated[str | None, Query(description="이전 응답의 next_cursor")]
 Limit = Annotated[int, Query(ge=1, le=200)]
@@ -88,6 +89,12 @@ def list_proposals(
 )
 def decide_proposal(proposal_id: UUID, body: Decision) -> Proposal:
     """이미 결정했거나 대상 리소스가 바뀌었으면 409."""
+    _todo("T-09")
+
+
+@router.post("/attempts/{key}/resolution", tags=["attempts"], responses=NOT_FOUND | CONFLICT)
+def resolve_attempt(key: str, body: Resolution) -> Attempt:
+    """결과를 모르는 조치를 사람이 확정한다. 이미 확정했으면 409."""
     _todo("T-09")
 
 

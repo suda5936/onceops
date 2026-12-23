@@ -10,7 +10,11 @@ from onceops.domain.models import (
     Attempt,
     CaseKind,
     GateResult,
+    IncidentStatus,
     Ref,
+    Route,
+    RunKind,
+    RunStatus,
     Symptom,
     Usage,
     Workflow,
@@ -41,16 +45,16 @@ class IncidentSummary(BaseModel):
     cluster: str
     ref: Ref
     symptom: Symptom
-    status: Literal["open", "handling", "needs_human", "recovered", "closed"]
-    route: Literal["reuse", "explore", "reuse_then_explore"] | None
+    status: IncidentStatus
+    route: Route | None
     opened_at: datetime
     recovered_at: datetime | None
 
 
 class RunSummary(BaseModel):
     id: UUID
-    kind: Literal["explore", "reuse", "crystallize", "replay"]
-    status: Literal["running", "recovered", "not_recovered", "error"]
+    kind: RunKind
+    status: RunStatus
     workflow_id: str | None
     workflow_version: int | None
     usage: Usage
@@ -102,6 +106,10 @@ class Proposal(BaseModel):
 class Decision(Body):
     decision: Literal["approve", "reject"]
     note: str | None = Field(default=None, max_length=1000)
+
+
+class Resolution(Body):
+    written: bool = Field(description="쓰기나 원복이 클러스터에 반영됐는지 확인한 결과")
 
 
 class ExperimentCreate(Body):
