@@ -33,6 +33,7 @@ Collect reviews and CI failures into an issue without an LLM. Once a week let Cl
 - 2026-12-23: PR #1 was merged and the collection ended with `startup_failure`. GitHub blocks `pull_request_target` on public repositories by default. The workflow now runs on a push to `main` and looks up the pull request of the commit. This also needs no trust in an event that outsiders can trigger. Checked by reading: the merge commit of PR #1 leads to PR 1, a commit without a PR to none.
 - 2026-12-23: The user does not want the collection started by hand, so PR #1 has not been collected.
 - 2026-12-23: Review of PR #11: PASS WITH WARNINGS, two findings, both valid. A push without a known pull request now says so instead of ending silently, and the document names the commit message marks that keep the workflow from starting. CI had already started on the push of PR #1's merge commit, so the new trigger works in this repository.
+- 2026-12-23: The second review round is now only for fixes of blocking problems, as the user had first agreed. `AGENTS.md` asked for it every time, so a ten-line fix of two warnings was reviewed again.
 
 ## Lessons
 
