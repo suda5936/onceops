@@ -154,8 +154,11 @@ def main(argv: list[str]) -> int:
     parser.add_argument("pr", type=int, nargs="?", help="없으면 GITHUB_SHA를 들여온 PR을 모은다")
     args = parser.parse_args(argv)
     gh = GhCli(os.environ["GITHUB_REPOSITORY"])
-    for number in [args.pr] if args.pr else merged_prs(gh, os.environ["GITHUB_SHA"]):
+    numbers = [args.pr] if args.pr else merged_prs(gh, os.environ["GITHUB_SHA"])
+    for number in numbers:
         print(f"PR {number}: {collect(gh, number)}")
+    if not numbers:  # PR 없이 올린 커밋이 아니라면 수집을 놓친 것이다
+        print(f"커밋 {os.environ['GITHUB_SHA']}을 들여온 PR을 찾지 못함")
     return 0
 
 

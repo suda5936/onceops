@@ -216,7 +216,7 @@ def cli(gh, monkeypatch) -> None:
 
 
 @pytest.mark.parametrize("numbers", [[3], [3, 5], []])
-def test_push_collects_the_pull_requests_of_the_commit(cli, gh, monkeypatch, numbers):
+def test_push_collects_the_pull_requests_of_the_commit(cli, gh, monkeypatch, capsys, numbers):
     monkeypatch.setenv("GITHUB_SHA", "abc")
     gh.data["commits/abc/pulls"] = [{"number": n} for n in numbers]
     for n in numbers:
@@ -225,6 +225,12 @@ def test_push_collects_the_pull_requests_of_the_commit(cli, gh, monkeypatch, num
     marks = [c["body"].split("\n")[0] for c in gh.log]
     assert marks == [f"<!-- harness-lessons:pr={n} -->" for n in numbers]
     assert numbers or gh.issues == []
+    out = capsys.readouterr().out
+    if numbers:
+        assert "PR을 찾지 못함" not in out
+    else:  # 수집을 놓친 실행이 정상 실행처럼 보이면 안 된다
+        assert len(out.splitlines()) == 1
+        assert "abc" in out and "PR을 찾지 못함" in out
 
 
 @pytest.mark.parametrize("sha", [None, "abc"])
