@@ -67,6 +67,10 @@ def test_cluster_writes_need_a_dev_context(command: str, code: int):
         'kubectl --context "kind-onceops-dev" delete pod a',
         'kubectl --context kind-onceops-dev apply -f "$(pwd)/x.yaml"',
         "kubectl delete pod a --context kind-onceops-dev # 정리",
+        # 표의 `| bash |`는 파이프가 아니라 글이다
+        "cat > a.md <<'EOF'\n| 셸 | bash |\nkubectl delete pod a\nEOF",
+        "git commit -q -F - <<'EOF'\n제목\n\nDon't kubectl delete\nEOF",
+        "which uv kubectl kind helm && python3 --version",
     ],
 )
 def test_text_and_reads_are_not_blocked(command: str):
@@ -127,6 +131,22 @@ def test_text_and_reads_are_not_blocked(command: str):
         "watch 'kubectl delete pod a'",
         "echo 'kubectl delete pod a' | bash",
         "cat <<'EOF' | bash\nkubectl delete pod a\nEOF",
+        "flock f -c 'kubectl delete pod a'",
+        "dash -c 'kubectl delete pod a'",
+        "python3 -c \"import os; os.system('kubectl delete pod a')\"",
+        "cat <<'EOF' | sudo -E bash\nkubectl delete pod a\nEOF",
+        # 적은 글을 같은 호출에서 실행한다
+        "cat > a.sh <<'EOF'\nkubectl delete pod a\nEOF\nbash a.sh",
+        # 따옴표가 겹치거나 글 속에 따옴표와 #이 있어도 셸은 치환을 실행한다
+        'out="$(kubectl -n "$NS" delete pod a 2>&1)"',
+        """x="$(grep "it's" f)"; kubectl delete pod a; echo 'done'""",
+        'gh pr comment 1 --body "`kubectl get pods`는 되고 #12처럼 `kubectl delete pod a`는 안 됨"',
+        "cat <<EOF\ndon't $(kubectl get pods) # It's\n$(kubectl delete pod a)\nEOF",
+        # here-document 본문의 #과 작은따옴표는 그냥 글자라 뒤의 치환이 실행된다
+        "cat <<EOF\n$(kubectl get pods) # It's $(kubectl delete pod a)\nEOF",
+        "cat <<EOF\n$(kubectl get pods) It's\n$(kubectl delete pod a) isn't\nEOF",
+        # 동사를 알 수 없으면 읽기라고 확인할 수 없다
+        'kubectl "$VERB" pod a',
     ],
 )
 def test_writes_are_blocked_in_any_form(command: str):
