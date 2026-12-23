@@ -46,7 +46,7 @@
     <text class="d" x="125" y="186">CI 실패</text>
     <rect class="box" x="260" y="122" width="150" height="82" rx="8"/>
     <text class="t" x="335" y="160">이슈</text>
-    <text class="d" x="335" y="178">harness-lessons</text>
+    <text class="d" x="335" y="178">actor/onceops</text>
     <rect class="box llm" x="50" y="300" width="150" height="82" rx="8"/>
     <text class="t" x="125" y="330">선별</text>
     <text class="d" x="125" y="348">두 번 이상 나온</text>

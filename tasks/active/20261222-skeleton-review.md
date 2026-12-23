@@ -65,6 +65,7 @@ Go through the repository in folder order, one file at a time. For each file, re
 - 2026-12-23: Added the `Monitor` tool to the hook and saw it block a write. Committed the empty `.env.example`, as the user asked.
 - 2026-12-23: The reviewer's third run, only on what changed since the first: NEEDS WORK, 2 blocking problems in the hook and 6 warnings. The hook took a command without a readable subcommand for a read, for example when a substitution stands before the verb. It now blocks what it cannot confirm. The random comparison had never produced such forms; after adding them, the pushed version missed 484 of 4,149 writes and the new one none, twice with different seeds.
 - 2026-12-23: The issue rule differed between `AGENTS.md` and `CONTRIBUTING.md`, and allowed Claude to skip an issue by calling a limit accepted. Now only the user accepts a limit. Created issues 9 and 10 for the limits that had been skipped that way.
+- 2026-12-23: The collector would have created a new label, `harness-lessons`, on its first run. By the user's decision it uses the existing `actor/onceops`, and the step that created the label is gone. The mark inside the comments keeps its name, because it is not a label.
 
 ## Lessons
 

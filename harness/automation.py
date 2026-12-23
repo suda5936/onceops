@@ -11,7 +11,8 @@ import subprocess
 import sys
 from typing import Any, Protocol
 
-LABEL = "harness-lessons"
+# 교훈을 모으는 이슈에만 붙인다. 다른 이슈에도 있으면 번호가 가장 작은 이슈에 모인다.
+LABEL = "actor/onceops"
 BOT = "github-actions[bot]"
 COLLABORATORS = {"OWNER", "MEMBER", "COLLABORATOR"}
 # reviewer가 문제를 찾지 못했을 때의 첫 줄. .claude/agents/reviewer.md와 같아야 한다(테스트로 확인).
@@ -19,7 +20,7 @@ CLEAN_REVIEW = "reviewer 자동 리뷰: PASS"
 FAILED = {"failure", "timed_out", "startup_failure"}
 EXCERPT = 600
 MAX_ITEMS = 60
-MARK = re.compile(rf"<!-- {LABEL}:pr=(\d+) -->")
+MARK = re.compile(r"<!-- harness-lessons:pr=(\d+) -->")
 
 
 class GitHub(Protocol):
@@ -76,7 +77,7 @@ def collect(gh: GitHub, number: int) -> str:
     if len(items) > len(shown):
         shown.append(f"- 그 밖에 {len(items) - len(shown)}개는 PR에서 확인")
     title = f"### [PR {number}]({pr['html_url']})"
-    text = "\n".join([f"<!-- {LABEL}:pr={number} -->", title, "", *shown])
+    text = "\n".join([f"<!-- harness-lessons:pr={number} -->", title, "", *shown])
     gh.post(f"issues/{issue}/comments", {"body": text})
     return f"이슈 {issue}에 {len(items)}개 기록"
 

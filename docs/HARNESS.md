@@ -64,7 +64,7 @@ Kelos의 `kelos-config-update`는 매일 PR 리뷰를 읽고 에이전트 지침
 
 | 단계 | 언제 | 하는 일 | 어디서 | LLM |
 |---|---|---|---|---|
-| 수집 | PR이 `main`에 병합될 때 자동으로 | 협력자의 리뷰와 CI 실패를 라벨이 `harness-lessons`인 이슈에 링크와 함께 남긴다 | GitHub Actions | 없음 |
+| 수집 | PR이 `main`에 병합될 때 자동으로 | 협력자의 리뷰와 CI 실패를 라벨이 `actor/onceops`인 이슈에 링크와 함께 남긴다 | GitHub Actions | 없음 |
 | 개선 | "하네스 개선해줘"라고 요청할 때 | `improve-harness`로 모인 내용을 읽고, 무엇을 바꿀지 확인받은 뒤 고친다 | 로컬 Claude | 사용 |
 | 검토와 병합 | PR을 올린 뒤 | reviewer가 검토하고 사람이 병합한다 | PR | 사용 |
 
