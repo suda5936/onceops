@@ -17,3 +17,11 @@ One line per PR, in order. The user confirms this list before the first one star
 
 - [ ] <completion criterion of the task>
 - [ ] `make verify` passes
+
+## Log
+
+- YYYY-MM-DD: <what was done, decided, or blocked>
+
+## Lessons
+
+<fill in when done: what was surprising, what to do differently next time>

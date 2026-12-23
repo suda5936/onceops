@@ -52,6 +52,8 @@ Go through the repository in folder order, one file at a time. For each file, re
 - 2026-12-23: The check found that the replaced hook judged 11 of 39 new strings wrongly. Three writes that the first hook blocked got through: a string run by `bash -lc`, `eval`, or `ssh`. Eight reads or texts were blocked, such as searching for the tool name. Ten new cases failed first, then the hook was fixed. All 85 strings from both rounds are now judged correctly.
 - 2026-12-23: Models by role, chosen by the user: test code by the new `test-writer` (Sonnet 5.6, high), other code by the main session (Opus 5.6, high), review by `reviewer` (Opus 5.6, xhigh). In the desktop app the model menu decides the main session's model; `settings.json` covers the terminal.
 - 2026-12-23: `test-writer` was not available right after its file was created, so a general agent with the same model and instructions wrote the hook tests. It became available later in the same session.
+- 2026-12-23: The user set code search to Haiku 5.5. A project agent named `Explore` replaces the built-in one.
+- 2026-12-23: One file per task instead of two, as the user had asked. Changed the guide and the template, and merged the three older pairs without changing their content.
 
 ## Lessons
 
