@@ -52,6 +52,7 @@ Nine items, one at a time: example, options, recommendation, affected files. Not
 - 2026-12-23: Correction of item 7: the old code did not create a random `run_id`. It used the text `<incident id>-explore`, which was already the same after a restart but does not fit the uuid column `runs.id`. The experiment only showed why a new uuid per run would be wrong. The PR text said otherwise and was corrected.
 - 2026-12-23: The user approved the six contract changes from the review as recommended: `IncidentStore.with_status`, `RunStore.steps`, `InvalidStateError` and the result of a refused approval, masking and encrypting `request` (T-02, T-03), `RunStatus.FINISHED`, and the public `observation` route.
 - 2026-12-23: Second review: PASS WITH WARNINGS, no blocking problem, three new warnings. Fixed the order of `approve` in DB_API, so that a repeated call returns the stored result. The other two come from masking `request` and wait for the user: where the public API reads a masked `request`, and whether a person may approve a value they cannot see.
+- 2026-12-23: The user decided both as recommended. Env values that differ from the known good record and ConfigMap content never observed move from gate 2 to gate 1, so nobody approves a value they cannot see (T-14). Migration 0002 gets `public_request` next to the encrypted `request` (T-03).
 
 ## Lessons
 

@@ -47,7 +47,7 @@ erDiagram
 | 테이블 | 바꿀 것 | 이유 |
 |---|---|---|
 | `action_attempts` | 상태 `rolling_back`, `not_applied`. `resolved_by`. 멈춘 조치를 찾는 인덱스에 `rolling_back` | [ADR-0012](adr/0012-people-settle-unknown-results.md) |
-| `action_attempts` | `before_state`, `after_state`, `request`를 암호문을 담는 `bytea`로 변경. 가린 변경 내용을 담는 `diff` | [ADR-0013](adr/0013-keep-cluster-state-inside-gateway.md) |
+| `action_attempts` | `before_state`, `after_state`, `request`를 암호문을 담는 `bytea`로 변경. 가린 변경 내용을 담는 `diff`와 가린 요청을 담는 `public_request`. 공개 API는 이 둘만 읽는다 | [ADR-0013](adr/0013-keep-cluster-state-inside-gateway.md) |
 | `runs` | 상태 `unknown` | 회복 여부를 확인하지 못한 것을 실패로 적지 않는다 |
 | `runs` | 상태 `finished` | 승격과 재현은 장애의 회복 여부로 끝나지 않는다 |
 | `proposals` | `note` | 승인 API가 받는 메모를 저장할 칸이 없다 |
