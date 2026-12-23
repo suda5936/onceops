@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 460" width="1060" height="460" role="img" aria-label="개발 하네스 자가개선">
+  <style>
+    text { font-family: Pretendard, 'Noto Sans KR', 'Noto Sans CJK KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; fill: #1f2933; }
+    .h { font-size: 20px; font-weight: 700; }
+    .sub, .note { font-size: 13px; fill: #52606d; }
+    .t { font-size: 15px; font-weight: 600; text-anchor: middle; }
+    .d { font-size: 12px; fill: #52606d; text-anchor: middle; }
+    .l { font-size: 12px; fill: #334e68; text-anchor: middle; paint-order: stroke; stroke: #ffffff; stroke-width: 5px; stroke-linejoin: round; }
+    .z { font-size: 13px; font-weight: 600; fill: #52606d; }
+    .box { fill: #ffffff; stroke: #829ab1; stroke-width: 1.5; }
+    .llm { fill: #f1ecff; stroke: #7c5cc4; }
+    .write { fill: #ffebe6; stroke: #cf4a2a; }
+    .human { fill: #fff6d6; stroke: #b7862a; }
+    .ok { fill: #e3f6ea; stroke: #2f8a57; }
+    .todo { stroke-dasharray: 6 4; }
+    .zone { fill: #f5f7fa; stroke: #cbd2d9; stroke-width: 1.2; }
+    .e { fill: none; stroke: #52606d; stroke-width: 1.6; marker-end: url(#a); }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#52606d"/></marker>
+  </defs>
+  <rect width="1060" height="460" fill="#ffffff"/>
+  <g id="title">
+    <text class="h" x="30" y="38">개발 하네스 자가개선</text>
+    <text class="sub" x="30" y="60">수집은 LLM 없이 자동으로 하고, 개선은 요청할 때 로컬 Claude가 한다.</text>
+  </g>
+  <g id="zones">
+    <rect class="zone" x="30" y="84" width="400" height="140" rx="10"/>
+    <text class="z" x="44" y="106">GitHub Actions · PR이 main에 병합될 때</text>
+    <rect class="zone" x="30" y="262" width="580" height="140" rx="10"/>
+    <text class="z" x="44" y="284">로컬 Claude · 요청할 때</text>
+  </g>
+  <g id="edges">
+    <path class="e" d="M200 163 L258 163"/>
+    <path class="e" d="M335 204 L335 243 L14 243 L14 341 L48 341"/>
+    <path class="e" d="M200 341 L248 341"/>
+    <path class="e" d="M400 341 L438 341"/>
+    <path class="e" d="M590 341 L678 341"/>
+    <path class="e" d="M830 341 L898 341"/>
+    <path class="e" d="M965 300 L965 72 L14 72 L14 163 L48 163"/>
+  </g>
+  <g id="nodes">
+    <rect class="box" x="50" y="122" width="150" height="82" rx="8"/>
+    <text class="t" x="125" y="152">수집</text>
+    <text class="d" x="125" y="170">협력자의 리뷰</text>
+    <text class="d" x="125" y="186">CI 실패</text>
+    <rect class="box" x="260" y="122" width="150" height="82" rx="8"/>
+    <text class="t" x="335" y="160">이슈</text>
+    <text class="d" x="335" y="178">actor/onceops</text>
+    <rect class="box llm" x="50" y="300" width="150" height="82" rx="8"/>
+    <text class="t" x="125" y="330">선별</text>
+    <text class="d" x="125" y="348">두 번 이상 나온</text>
+    <text class="d" x="125" y="364">문제만</text>
+    <rect class="box human" x="250" y="300" width="150" height="82" rx="8"/>
+    <text class="t" x="325" y="338">사용자 확인</text>
+    <text class="d" x="325" y="356">무엇을 왜 바꿀지</text>
+    <rect class="box llm" x="440" y="300" width="150" height="82" rx="8"/>
+    <text class="t" x="515" y="330">수정</text>
+    <text class="d" x="515" y="348">테스트, 훅, 스킬</text>
+    <text class="d" x="515" y="364">make verify</text>
+    <rect class="box llm" x="680" y="300" width="150" height="82" rx="8"/>
+    <text class="t" x="755" y="338">PR 검토</text>
+    <text class="d" x="755" y="356">reviewer</text>
+    <rect class="box human" x="900" y="300" width="130" height="82" rx="8"/>
+    <text class="t" x="965" y="338">사람</text>
+    <text class="d" x="965" y="356">병합</text>
+    <rect class="box " x="30" y="424" width="22" height="14" rx="3"/>
+    <text class="note" x="60" y="436">LLM 없음</text>
+    <rect class="box llm" x="161" y="424" width="22" height="14" rx="3"/>
+    <text class="note" x="191" y="436">LLM 사용</text>
+    <rect class="box human" x="292" y="424" width="22" height="14" rx="3"/>
+    <text class="note" x="322" y="436">사람이 결정</text>
+  </g>
+  <g id="labels">
+    <text class="l" x="200" y="247">gh로 읽기</text>
+    <text class="l" x="645" y="333">PR</text>
+    <text class="l" x="640" y="76">병합하면 다시 수집</text>
+  </g>
+</svg>

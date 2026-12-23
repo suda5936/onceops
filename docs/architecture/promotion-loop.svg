@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 470" width="1060" height="470" role="img" aria-label="승격: 해결 기록을 검증된 워크플로로">
+  <style>
+    text { font-family: Pretendard, 'Noto Sans KR', 'Noto Sans CJK KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; fill: #1f2933; }
+    .h { font-size: 20px; font-weight: 700; }
+    .sub, .note { font-size: 13px; fill: #52606d; }
+    .t { font-size: 15px; font-weight: 600; text-anchor: middle; }
+    .d { font-size: 12px; fill: #52606d; text-anchor: middle; }
+    .l { font-size: 12px; fill: #334e68; text-anchor: middle; paint-order: stroke; stroke: #ffffff; stroke-width: 5px; stroke-linejoin: round; }
+    .z { font-size: 13px; font-weight: 600; fill: #52606d; }
+    .box { fill: #ffffff; stroke: #829ab1; stroke-width: 1.5; }
+    .llm { fill: #f1ecff; stroke: #7c5cc4; }
+    .write { fill: #ffebe6; stroke: #cf4a2a; }
+    .human { fill: #fff6d6; stroke: #b7862a; }
+    .ok { fill: #e3f6ea; stroke: #2f8a57; }
+    .todo { stroke-dasharray: 6 4; }
+    .zone { fill: #f5f7fa; stroke: #cbd2d9; stroke-width: 1.2; }
+    .e { fill: none; stroke: #52606d; stroke-width: 1.6; marker-end: url(#a); }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#52606d"/></marker>
+  </defs>
+  <rect width="1060" height="470" fill="#ffffff"/>
+  <g id="title">
+    <text class="h" x="30" y="38">승격: 해결 기록을 검증된 워크플로로</text>
+    <text class="sub" x="30" y="60">루프는 구현했고 Crystallizer(T-07), Replay Lab(T-08), 자동 시작(T-12)은 구현 전이다.</text>
+  </g>
+  <g id="zones">
+    <rect class="zone" x="426" y="96" width="252" height="262" rx="10"/>
+    <text class="z" x="440" y="118">Replay Lab · 격리 클러스터</text>
+  </g>
+  <g id="edges">
+    <path class="e" d="M180 223 L226 223"/>
+    <path class="e" d="M378 223 L424 223"/>
+    <path class="e" d="M678 223 L713 223"/>
+    <path class="e" d="M790 181 L790 130 L888 130"/>
+    <path class="e" d="M790 265 L790 320 L888 320"/>
+    <path class="e" d="M740 238 L740 392 L303 392 L303 258"/>
+  </g>
+  <g id="nodes">
+    <rect class="box" x="30" y="190" width="150" height="66" rx="8"/>
+    <text class="t" x="105" y="220">해결 기록</text>
+    <text class="d" x="105" y="238">회복을 확인한 실행만</text>
+    <rect class="box llm todo" x="228" y="190" width="150" height="66" rx="8"/>
+    <text class="t" x="303" y="220">Crystallizer</text>
+    <text class="d" x="303" y="238">초안 작성·조건 보강</text>
+    <rect class="box todo" x="446" y="134" width="212" height="58" rx="8"/>
+    <text class="t" x="552" y="160">원본</text>
+    <text class="d" x="552" y="178">같은 장애 → 복구해야 함</text>
+    <rect class="box todo" x="446" y="206" width="212" height="58" rx="8"/>
+    <text class="t" x="552" y="232">변형</text>
+    <text class="d" x="552" y="250">같은 원인, 다른 값 → 복구해야 함</text>
+    <rect class="box todo" x="446" y="278" width="212" height="58" rx="8"/>
+    <text class="t" x="552" y="304">반례</text>
+    <text class="d" x="552" y="322">다른 원인 → 실행하지 않아야 함</text>
+    <path class="box" d="M790 181 L865 223 L790 265 L715 223 Z"/>
+    <text class="t" style="font-size:13px" x="790" y="220">세 종류 모두</text>
+    <text class="t" style="font-size:13px" x="790" y="237">통과?</text>
+    <rect class="box ok" x="890" y="100" width="140" height="60" rx="8"/>
+    <text class="t" x="960" y="127">verified</text>
+    <text class="d" x="960" y="145">Router가 사용</text>
+    <rect class="box" x="890" y="290" width="140" height="60" rx="8"/>
+    <text class="t" x="960" y="317">rejected</text>
+    <text class="d" x="960" y="335">사용하지 않음</text>
+    <rect class="box llm" x="30" y="428" width="22" height="14" rx="3"/>
+    <text class="note" x="60" y="440">LLM 사용</text>
+    <rect class="box ok" x="161" y="428" width="22" height="14" rx="3"/>
+    <text class="note" x="191" y="440">등록</text>
+    <rect class="box todo" x="247" y="428" width="22" height="14" rx="3"/>
+    <text class="note" x="277" y="440">구현 전</text>
+  </g>
+  <g id="labels">
+    <text class="l" x="830" y="122">예</text>
+    <text class="l" x="800" y="300">3회 보강 후에도 실패</text>
+    <text class="l" x="520" y="388">아니오: 실패한 사례로 보강 (최대 3회)</text>
+  </g>
+</svg>

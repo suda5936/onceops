@@ -12,10 +12,15 @@ make verify
 | 문서 | 내용 |
 |---|---|
 | [SPEC](docs/SPEC.md) | 문제, 설계, 평가, 일정 |
+| [SRS](docs/srs/SRS.md) | 요구사항과 구현 상태 |
+| [아키텍처](docs/architecture/README.md) | 구조와 흐름 (SVG) |
+| [ADR](docs/adr/README.md) | 주요 결정과 이유 |
+| [모듈 설계](docs/design/README.md) | 모듈별 내부 설계 |
 | [DB·API](docs/DB_API.md) | 스키마와 API |
 | [하네스](docs/HARNESS.md) | 개발·실행·실험 하네스와 자가개선 |
 | [연구 기여](docs/RESEARCH_CONTRIBUTIONS.md) | 주장, 필요한 증거, 보고서 구성 |
 | [기여 안내](CONTRIBUTING.md) | 작업 목록, 담당, 진행 방식 |
+| [작업 기록](tasks/README.md) | Claude가 한 작업의 계획과 결과 (영어) |
 
 ```text
 src/onceops/
