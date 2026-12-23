@@ -95,5 +95,5 @@ Promoter.promote(incident, run, *, failed=None, cases=())
 
 ## 알려진 한계
 
-- 승격이 끝나기 전에 같은 원인의 장애가 또 나면 워크플로가 둘 생길 수 있다.
-- 보강이 `rejected`로 끝난 뒤 같은 장애를 처음부터 다시 승격하면 이전 반례를 물려받지 못한다.
+- 승격이 끝나기 전에 같은 원인의 장애가 또 나면 워크플로가 둘 생길 수 있다 ([#9](https://github.com/suda5936/onceops/issues/9)).
+- 보강이 `rejected`로 끝난 뒤 같은 장애를 처음부터 다시 승격하면 이전 반례를 물려받지 못한다 ([#9](https://github.com/suda5936/onceops/issues/9)).

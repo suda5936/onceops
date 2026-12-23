@@ -27,7 +27,7 @@ Go through the repository in folder order, one file at a time. For each file, re
 ## Done when
 
 - [ ] The user has gone through every file
-- [ ] The reviewer has run once on PR #1 and its blocking problems are fixed. It ran twice; the fixes for its second run have not been reviewed yet
+- [ ] The reviewer has run once on PR #1 and its blocking problems are fixed. It ran three times; the fixes for its third run have not been reviewed yet
 - [ ] `make verify-db` passes
 
 ## Log
@@ -63,6 +63,8 @@ Go through the repository in folder order, one file at a time. For each file, re
 - 2026-12-23: Stopped patching and made the hook simpler: it no longer interprets quotes, so quotes cannot hide a command. Used a real bash as the reference instead of chosen examples: random commands ran in a temporary folder with fake cluster tools that only record their arguments. Of 4,846 commands in which a write really ran, the first hook missed 776, the version on the PR 407, and the new one none. The price is that some harmless text is blocked: 5 of the 309 commands used in this session.
 - 2026-12-23: The user wants every remaining limit as an issue. Added issue templates based on the reference repository, the rule, and a table for the labels the user had made. Created issues 2 to 8 for the seven limits that no T-xx task covers, after confirming each one in the current code. T-02 now also depends on issue 2.
 - 2026-12-23: Added the `Monitor` tool to the hook and saw it block a write. Committed the empty `.env.example`, as the user asked.
+- 2026-12-23: The reviewer's third run, only on what changed since the first: NEEDS WORK, 2 blocking problems in the hook and 6 warnings. The hook took a command without a readable subcommand for a read, for example when a substitution stands before the verb. It now blocks what it cannot confirm. The random comparison had never produced such forms; after adding them, the pushed version missed 484 of 4,149 writes and the new one none, twice with different seeds.
+- 2026-12-23: The issue rule differed between `AGENTS.md` and `CONTRIBUTING.md`, and allowed Claude to skip an issue by calling a limit accepted. Now only the user accepts a limit. Created issues 9 and 10 for the limits that had been skipped that way.
 
 ## Lessons
 
@@ -72,3 +74,4 @@ Go through the repository in folder order, one file at a time. For each file, re
 - When replacing a guard, first check that it still blocks everything the old one blocked. The comparison in the first round only used strings chosen for the new hook.
 - Compare old and new over combinations of forms, not over a list of examples. Two hand-picked lists passed while 84 writes got through.
 - Do not imitate a parser with patterns. Either ignore the syntax and accept some false alarms, or ask the real program. The real bash found in 35 seconds what three rounds of reading and patching had missed.
+- A random test only finds what its generator can write. When a review finds a new form, extend the generator first and check that it catches the old version.

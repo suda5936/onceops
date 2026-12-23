@@ -44,4 +44,4 @@
 
 - 준비된 replica가 0이면 `readyReplicas` 필드 자체가 없어 검사가 `UNKNOWN`이 된다. [운영 중 학습](learning.md)에서 새 검사를 추가한다 (T-12).
 - `workload_pod_labels`는 Service와 **이름이 같은** Deployment만 찾는다 ([#6](https://github.com/suda5936/onceops/issues/6)).
-- 같은 원인의 워크플로가 둘 등록되면 둘 다 쓰이지 않는다 (T-12).
+- 같은 원인의 워크플로가 둘 등록되면 둘 다 쓰이지 않는다. T-12가 중복을 줄이지만 다 막지는 못한다 ([#9](https://github.com/suda5936/onceops/issues/9)).

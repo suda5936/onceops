@@ -124,7 +124,7 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 - Have the `test-writer` agent write all test code. You write everything else. It does not see this conversation, so give it the behavior, the files, and the cases that must stay blocked. Do not pass a model; its file sets it.
 - Add `--context kind-onceops-<name>` to every command that changes a cluster.
 - Document only what is implemented. Call a plan a plan.
-- When you leave a limit, always create an issue for it and link it from the document and the PR, unless a T-xx task already covers it. Follow "이슈" in `CONTRIBUTING.md`: use the templates and the existing labels, and add `claude`. Propose a new label only when no existing one fits, and wait for confirmation. Do not create issues for anything else unless the user asks.
+- When you leave a limit, always create an issue for it and link it from the document and the PR, unless a T-xx task already covers it or the user has decided to accept it. Never decide that yourself. Follow "이슈" in `CONTRIBUTING.md`: use the templates and the existing labels, and add `claude`. Propose a new label only when no existing one fits, and wait for confirmation. Do not create issues for anything else unless the user asks.
 
 ## Language
 - Talk to the user in Korean.
