@@ -14,7 +14,7 @@ description: Implements one task (T-xx) from CONTRIBUTING.md, one slice (PR) at 
 
 6. Create a branch named `<type>/<task-name>/T-xx-<slice-name>` from an up-to-date `main`. If the previous slice is not merged yet, stop and say so. On the first slice, set the task's status in `CONTRIBUTING.md` to "진행 중".
 7. Write or update `docs/design/<module>.md` for each module you will change. Copy `docs/design/TEMPLATE.md` for a new one, and write it in Korean.
-8. Turn one behavior of the slice into failing tests. The fake and the real implementation must pass the same tests.
+8. Have the `test-writer` agent turn one behavior of the slice into failing tests. The fake and the real implementation must pass the same tests. Check that they fail because the behavior is missing.
 9. Write the simplest implementation that passes. If the slice grows beyond what was planned, stop and propose a new split.
 10. Run `make fmt`, then make `make verify` pass. Use `make verify-db` when you change `db/` or `adapters/postgres.py`. A new test that was skipped does not count as passed.
 11. Commit that behavior with its tests on the branch. You do not need to ask. Never commit while a check fails. Repeat from step 8 for the next behavior.

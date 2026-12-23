@@ -121,6 +121,7 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 - `domain/models.py`, `ports.py`, `db/migrations/`, and the API are contracts. To change one, tell the user why and get confirmation before implementing.
 - Do not edit a merged migration. Add a new file.
 - Reproduce a bug with a failing test first.
+- Have the `test-writer` agent write all test code. You write everything else. It does not see this conversation, so give it the behavior, the files, and the cases that must stay blocked. Do not pass a model; its file sets it.
 - Add `--context kind-onceops-<name>` to every command that changes a cluster.
 - Document only what is implemented. Call a plan a plan.
 - A GitHub issue is optional. Do not create one unless the user asks.

@@ -48,9 +48,14 @@ Go through the repository in folder order, one file at a time. For each file, re
 - 2026-12-22: `main` has no protection on GitHub. Gave the user the steps, since repository settings are theirs to change.
 - 2026-12-22: The user added `.env.example`. It has one variable name and no value. `.env.local` was not ignored by git; now it is.
 - 2026-12-22: The user asked why the improvement needs GitHub Actions at all. It does not: one developer, few lessons, and a token to register. Local Claude now does it with `gh` when asked (ADR-0009). Removed the weekly workflow, about 400 lines of code and tests, and `.env.example`, whose only variable was that token.
+- 2026-12-23: The user stopped the file by file review and asked for a check of everything done so far. Read all rules, skills, and documents again and compared them with the code. Cited tests and files all exist.
+- 2026-12-23: The check found that the replaced hook judged 11 of 39 new strings wrongly. Three writes that the first hook blocked got through: a string run by `bash -lc`, `eval`, or `ssh`. Eight reads or texts were blocked, such as searching for the tool name. Ten new cases failed first, then the hook was fixed. All 85 strings from both rounds are now judged correctly.
+- 2026-12-23: Models by role, chosen by the user: test code by the new `test-writer` (Sonnet 5.6, high), other code by the main session (Opus 5.6, high), review by `reviewer` (Opus 5.6, xhigh). In the desktop app the model menu decides the main session's model; `settings.json` covers the terminal.
+- 2026-12-23: `test-writer` was not available right after its file was created, so a general agent with the same model and instructions wrote the hook tests. It became available later in the same session.
 
 ## Lessons
 
 - A list of what is forbidden misses new cases. A list of what is allowed does not. The Action Gateway already works this way.
 - Commit only when the full check has passed. `make verify-db` failed on formatting once, and the commit still went out because the commands were joined with `;`.
 - Ask first whether a task needs automation. Most of the code of the weekly run existed only because nobody was watching it.
+- When replacing a guard, first check that it still blocks everything the old one blocked. The comparison in the first round only used strings chosen for the new hook.

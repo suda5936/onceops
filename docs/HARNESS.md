@@ -23,9 +23,17 @@ flowchart LR
     M -->|변경안| P
 ```
 
-- **메인 Claude**가 구현한다. 직무별 에이전트를 많이 두지 않는다. 혼자 개발하는 규모에서는 전달 비용이 더 크기 때문이다. 기존 회사형 하네스에서는 PM이 작업 번호를 넘기는 프로젝트 하나로 넣으면 된다.
-- **reviewer**만 분리한다. 구현한 맥락을 모르는 상태에서 검토해야 실수를 잘 찾는다. PR을 올리면 Opus 5.6(effort high)으로 프로젝트 규칙과 Karpathy의 코딩 원칙 4개를 확인하고, 결과를 PR에 댓글로 남긴다. 이 댓글도 자가개선의 수집 대상이다. 문제가 없다는 결과(PASS)는 모으지 않는다.
-- `.claude/`의 원본은 영어다. 사람이 읽을 한글판은 `docs/claude-ko/`에 둔다: [reviewer](claude-ko/agents/reviewer.md), [implement-task](claude-ko/skills/implement-task.md), [improve-harness](claude-ko/skills/improve-harness.md).
+| 역할 | 맡는 쪽 | 모델 | effort |
+|---|---|---|---|
+| 구현, 설계, 문서 | 메인 Claude | Opus 5.6 | high |
+| 테스트 코드 작성 | `test-writer` | Sonnet 5.6 | high |
+| PR 검토 | `reviewer` | Opus 5.6 | xhigh |
+
+- 하위 에이전트의 모델은 `.claude/agents/`의 파일이 정한다. 메인 Claude의 모델은 앱에서는 모델 선택 메뉴가, 터미널에서는 `.claude/settings.json`이 정한다.
+- 직무별 에이전트를 많이 두지 않는다. 혼자 개발하는 규모에서는 전달 비용이 더 크기 때문이다. 기존 회사형 하네스에서는 PM이 작업 번호를 넘기는 프로젝트 하나로 넣으면 된다.
+- **test-writer**는 구현보다 먼저 실패하는 테스트를 쓴다. `tests/`만 고친다.
+- **reviewer**는 구현한 맥락을 모르는 상태에서 검토해야 실수를 잘 찾기 때문에 나눴다. PR을 올리면 프로젝트 규칙과 Karpathy의 코딩 원칙 4개를 확인하고, 결과를 PR에 댓글로 남긴다. 이 댓글도 자가개선의 수집 대상이다. 문제가 없다는 결과(PASS)는 모으지 않는다.
+- `.claude/`의 원본은 영어다. 사람이 읽을 한글판은 `docs/claude-ko/`에 둔다: [reviewer](claude-ko/agents/reviewer.md), [test-writer](claude-ko/agents/test-writer.md), [implement-task](claude-ko/skills/implement-task.md), [improve-harness](claude-ko/skills/improve-harness.md).
 - 규칙은 가능한 한 강한 수단으로 지킨다.
 
 | 강도 | 수단 | 현재 적용 |
@@ -100,7 +108,7 @@ Kelos의 `kelos-config-update`는 매일 PR 리뷰를 읽고 에이전트 지침
 
 ## 현재 상태
 
-- 구현됨: 규칙, 훅과 훅 테스트, reviewer, 스킬 2개, CI 정의, 실행 하네스의 뼈대, 교훈 자동 수집(T-13)
+- 구현됨: 규칙, 훅과 훅 테스트, reviewer와 test-writer, 스킬 2개, CI 정의, 실행 하네스의 뼈대, 교훈 자동 수집(T-13)
 - 확인함: Claude Code 세션에서 훅이 클러스터 변경 명령을 차단하고, 스킬 2개와 reviewer를 불러옴
 - 미구현: `evals.yaml` 자동 실행기(T-11), 실험 실행기(T-10)
 - 확인함: GitHub에서 CI 통과(PR #1)

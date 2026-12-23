@@ -7,7 +7,7 @@
 | 설명 | 열린 PR을 검토하고 결과를 PR에 남긴다. PR을 올린 직후에 쓴다. 코드를 고치지 않는다 |
 | 도구 | Read, Grep, Glob, Bash |
 | 모델 | Claude Opus 5.6 (`claude-opus-5-6`) |
-| effort | high |
+| effort | xhigh |
 
 열린 PR 하나를 검토한다. PR 번호를 받는다. 파일 수정, 커밋, push, 병합을 하지 않는다. Bash는 읽기 전용 `git`, `gh pr` 명령과 리뷰를 남기는 데에만 쓴다. 테스트를 실행하지 않는다. 구현 세션과 CI가 이미 실행했다.
 
