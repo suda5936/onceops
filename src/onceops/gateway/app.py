@@ -43,7 +43,10 @@ def submit(body: SubmitRequest) -> Attempt:
 
 @router.post("/attempts/{key}/approve", responses={404: {"model": Problem}})
 def approve(key: str) -> Attempt:
-    """사람이 승인한 조치를 실행한다. 승인 기록이 없거나 리소스가 바뀌었으면 409."""
+    """사람이 승인한 조치를 실행한다. 승인 기록이 없거나 리소스가 바뀌었으면 409.
+
+    관문 1이나 3에서 다시 막히면 실행하지 않고 status가 proposed인 정상 응답을 돌려준다.
+    """
     _todo()
 
 
@@ -59,7 +62,7 @@ def resolve(key: str, body: ResolveRequest) -> Attempt:
     _todo()
 
 
-@router.post("/attempts/{key}/rollback")
+@router.post("/attempts/{key}/rollback", responses={404: {"model": Problem}})
 def rollback(key: str) -> Attempt:
     _todo()
 

@@ -54,7 +54,7 @@
       },
       "Attempt": {
         "additionalProperties": false,
-        "description": "조치 하나의 기록. 비밀값이 섞일 수 있는 변경 전후 상태는 AttemptRecord에만 둔다.",
+        "description": "조치 하나의 기록. 비밀값이 섞일 수 있는 변경 전후 상태는 AttemptRecord에만 둔다.\n\nrequest의 환경변수 값과 ConfigMap 내용도 diff처럼 가린다(T-02). 지금은 가리지 않는다.",
         "properties": {
           "diff": {
             "default": [],
@@ -673,6 +673,16 @@
         "type": "object"
       },
       "JsonValue": {},
+      "Observation": {
+        "description": "결과를 모르는 조치를 사람이 확인할 때 보여주는 비교 결과. 참고용이며 확정이 아니다.",
+        "enum": [
+          "matches_before",
+          "matches_after",
+          "other"
+        ],
+        "title": "Observation",
+        "type": "string"
+      },
       "Page_IncidentSummary_": {
         "properties": {
           "items": {
@@ -1015,6 +1025,7 @@
           "recovered",
           "not_recovered",
           "unknown",
+          "finished",
           "error"
         ],
         "title": "RunStatus",
@@ -1299,6 +1310,94 @@
         "summary": "Healthz",
         "tags": [
           "system"
+        ]
+      }
+    },
+    "/v1/attempts/{key}/observation": {
+      "get": {
+        "description": "확정하기 전에 볼 비교 결과. 지금 리소스가 변경 전과 후 중 어느 쪽과 같은지 보여준다.",
+        "operationId": "observe_attempt_v1_attempts__key__observation_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Observation"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Implemented"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Observe Attempt",
+        "tags": [
+          "attempts"
         ]
       }
     },

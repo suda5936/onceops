@@ -44,6 +44,9 @@ class PostgresIncidentStore:
     def begin(self, incident_id: UUID) -> bool:
         raise NotImplementedError("T-03")
 
+    def with_status(self, status: IncidentStatus) -> list[Incident]:
+        raise NotImplementedError("T-03")
+
     def set_status(self, incident_id: UUID, status: IncidentStatus) -> None:
         raise NotImplementedError("T-03")
 
@@ -61,6 +64,9 @@ class PostgresRunStore:
         raise NotImplementedError("T-03")
 
     def add_step(self, step: RunStep) -> None:
+        raise NotImplementedError("T-03")
+
+    def steps(self, run_id: UUID) -> list[RunStep]:
         raise NotImplementedError("T-03")
 
     def add_usage(self, run_id: UUID, model: str, usage: Usage) -> None:

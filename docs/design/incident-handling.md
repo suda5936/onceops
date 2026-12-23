@@ -21,10 +21,12 @@
 ### 기록 (T-03에서 엔진에 연결)
 
 - 처리하기 전에 `IncidentStore.begin`을 부른다. `open`일 때만 `handling`으로 바꾸고 `True`를 돌려준다. `False`면 처리하지 않는다. 조치의 성공 여부와는 관계없다.
-- 엔진이 시작할 때 `handling`으로 남은 장애는 `needs_human`으로 바꾼다. 어디까지 했는지 추측하지 않는다. 엔진 프로세스가 하나라고 가정한다.
+- 엔진은 시작할 때 `IncidentStore.with_status`로 이전 프로세스가 남긴 장애를 찾는다. 엔진 프로세스가 하나라고 가정한다.
+  - `handling`은 `needs_human`으로 바꾼다. 어디까지 했는지 추측하지 않는다.
+  - `open`은 그대로 처리한다. `begin`을 부르기 전이라 클러스터에 아무것도 쓰지 않았다.
 - 조치를 기록하기 전에 `RunStore.start`로 실행을 만든다. `action_attempts`가 `runs`의 행을 참조하기 때문이다.
 - `start`가 `False`면 이전 실행이 중단된 것이다. 다시 실행하지 않고 사람에게 넘긴다.
-- 조사 단계와 토큰은 `Investigator`가 LLM을 부를 때마다 `RunStore`에 직접 기록한다.
+- 조사 단계와 토큰은 `Investigator`가 LLM을 부를 때마다 `RunStore`에 직접 기록한다. 조사 단계는 `Crystallizer`가 `RunStore.steps`로 읽는다.
 - 실행이 끝나면 `RunResult.recovery`를 `runs.status`에 그대로 적는다. 회복을 확인하지 않았으면(`None`) `unknown`이다. 충돌처럼 다른 주체가 그사이 고쳤을 수도 있어 실패로 적지 않는다.
 - 막힌 조치는 `ProposalStore`에 등록한다. 목록 조회와 결정 저장은 화면에 필요한 모양이 정해지는 T-09에서 정한다.
 

@@ -169,7 +169,10 @@ class _AttemptFields(Strict):
 
 
 class Attempt(_AttemptFields):
-    """조치 하나의 기록. 비밀값이 섞일 수 있는 변경 전후 상태는 AttemptRecord에만 둔다."""
+    """조치 하나의 기록. 비밀값이 섞일 수 있는 변경 전후 상태는 AttemptRecord에만 둔다.
+
+    request의 환경변수 값과 ConfigMap 내용도 diff처럼 가린다(T-02). 지금은 가리지 않는다.
+    """
 
 
 class AttemptRecord(_AttemptFields):
@@ -200,6 +203,7 @@ class RunStatus(StrEnum):
     RECOVERED = "recovered"
     NOT_RECOVERED = "not_recovered"
     UNKNOWN = "unknown"  # 회복 여부를 확인하지 못함
+    FINISHED = "finished"  # 승격이나 재현이 끝남. 결과는 워크플로와 재현 사례에 있다
     ERROR = "error"
 
 

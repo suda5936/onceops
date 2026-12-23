@@ -52,6 +52,10 @@ class ResultUnknownError(Exception):
     """시간 초과처럼 썼는지 알 수 없다. 다시 시도하지 않는다."""
 
 
+class InvalidStateError(Exception):
+    """지금 상태에서 할 수 없는 요청이다. 아무것도 바꾸지 않았다."""
+
+
 class ClusterReader(Protocol):
     """모든 메서드는 확인할 수 없으면 ClusterUnavailableError. 일부만 읽은 결과를 돌려주지 않는다.
 
@@ -108,19 +112,22 @@ class ActionGateway(Protocol):
     def approve(self, key: str) -> Attempt:
         """사람이 승인한 조치를 실행한다. 승인은 관문 2만 대신한다.
 
-        승인 기록은 구현체가 직접 확인한다. 막힌 뒤 리소스가 바뀌었으면 ConflictError.
+        승인 기록은 구현체가 직접 확인한다. 기록이 없으면 InvalidStateError, 막힌 뒤 리소스가
+        바뀌었으면 ConflictError. 이미 실행했으면 저장된 결과를 돌려준다. 관문 1이나 3에서 다시
+        막히면 실행하지 않고, 새 이유를 기록한 proposed를 돌려준다. key가 없으면 KeyError.
         """
 
     def rollback(self, key: str) -> Attempt:
         """부른 쪽의 내용이 아니라 저장된 기록으로 원복한다. 기록이 없으면 KeyError."""
 
     def observe(self, key: str) -> Observation:
-        """지금 리소스를 변경 전후와 비교한다. 상태를 바꾸지 않는다."""
+        """지금 리소스를 변경 전후와 비교한다. 상태를 바꾸지 않는다. key가 없으면 KeyError."""
 
     def resolve(self, key: str, *, written: bool, by: str) -> Attempt:
         """applying이나 rolling_back으로 남은 조치를 사람이 확인한 결과로 확정한다.
 
         applying은 applied 또는 not_applied, rolling_back은 rolled_back 또는 applied가 된다.
+        다른 상태면 InvalidStateError, key가 없으면 KeyError.
         """
 
 
@@ -134,6 +141,9 @@ class IncidentStore(Protocol):
         False면 처리 중이거나, 중단됐거나, 이미 끝난 장애이므로 처리하지 않는다.
         조치의 성공 여부와는 관계없다.
         """
+
+    def with_status(self, status: IncidentStatus) -> list[Incident]:
+        """엔진이 시작할 때 이전 프로세스가 남긴 장애를 찾는다. 오래된 것부터 돌려준다."""
 
     def set_status(self, incident_id: UUID, status: IncidentStatus) -> None: ...
 
@@ -152,6 +162,9 @@ class RunStore(Protocol):
 
     def add_step(self, step: RunStep) -> None: ...
 
+    def steps(self, run_id: UUID) -> list[RunStep]:
+        """seq 순서. Crystallizer가 탐색 실행의 조사 기록을 읽는다."""
+
     def add_usage(self, run_id: UUID, model: str, usage: Usage) -> None:
         """LLM을 부를 때마다 한 번 부른다. 중간에 멈춰도 비용이 남아야 한다."""
 
@@ -165,7 +178,7 @@ class ProposalStore(Protocol):
         """승인한 사람. 승인 기록이 없으면 None."""
 
     def expire(self, key: str) -> None:
-        """막힌 뒤 리소스가 바뀌어 더는 승인할 수 없다."""
+        """리소스가 바뀌었거나 승인 후 관문에서 다시 막혀 더는 실행할 수 없다."""
 
 
 class WorkflowStore(Protocol):
@@ -197,7 +210,10 @@ class Investigator(Protocol):
 
 
 class Crystallizer(Protocol):
-    """토큰은 구현체가 run_id로 RunStore에 직접 기록한다. run_id는 승격 실행이다."""
+    """토큰은 구현체가 run_id로 RunStore에 직접 기록한다. run_id는 승격 실행이다.
+
+    조사 기록은 구현체가 탐색 실행의 id로 RunStore.steps에서 읽는다.
+    """
 
     def draft(self, run_id: UUID, incident: Incident, run: RunResult) -> tuple[Workflow, Usage]: ...
 

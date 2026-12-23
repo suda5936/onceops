@@ -34,6 +34,8 @@
 사람의 승인은 관문 2만 대신한다. 이유는 [ADR-0011](../adr/0011-approval-runs-through-gateway.md), 순서는 [DB·API 3장](../DB_API.md#3-action-gateway-api-내부)에 있다.
 
 - 관문 1이나 3에서도 막힌 조치는 승인할 수 없다.
+- 승인 기록이 없으면 `InvalidStateError`다. 거절했거나 만료된 제안도 같다.
+- 승인한 뒤 관문 1이나 3에서 다시 막히면 실행하지 않는다. 조치는 새 이유를 기록한 `proposed`로 두고, 제안은 `expired`로 바꾼다.
 - 실행 순서 5에서 충돌하면 관문 3을 "확인하는 사이 다른 주체가 바꿈"으로 막힌 것으로 기록한다. 지금은 관문을 모두 통과한 채 `proposed`로 남아 멈춘 이유를 알 수 없다. 이렇게 기록하면 승인도 막힌다.
 - 회복 확인과 원복은 Gateway가 아니라 부른 쪽이 한다 ([장애 처리](incident-handling.md)).
 
@@ -51,13 +53,14 @@
 | `WriteRejectedError` | API 서버가 거부. 쓰지 않음 | `not_applied` | `applied`로 되돌림 |
 | `ResultUnknownError` | 썼는지 모름 | `applying`인 기록을 돌려줌 | `rolling_back`인 기록을 돌려줌 |
 
-- 사람이 확인할 때 `observe`가 지금 리소스를 변경 전후와 비교해 보여준다. 확정은 `resolve`로만 한다.
+- 사람이 확인할 때 `observe`가 지금 리소스를 변경 전후와 비교해 보여준다. 확정은 `resolve`로만 한다. `applying`이나 `rolling_back`이 아니면 `InvalidStateError`다.
 
 ### 변경 전후 상태
 
 원복에는 리소스 전체가 필요하지만 비밀값이 섞여 있다. 그래서 `AttemptRecord`는 Gateway와 저장소만 쓰고, 밖으로는 변경 전후 상태가 없는 `Attempt`를 돌려준다. 이유는 [ADR-0013](../adr/0013-keep-cluster-state-inside-gateway.md)에 있다.
 
-- 저장할 때 암호화한다. 키는 환경변수로 받고, 없으면 Gateway가 시작하지 않는다 (T-03).
+- 요청(`request`)에도 환경변수 값이나 ConfigMap 내용이 있을 수 있다. 밖으로 돌려줄 때 `diff`와 같은 방식으로 가린다. dry-run 거부 메시지처럼 막힌 이유에 섞인 값도 가린다 (T-02). 지금은 가리지 않는다.
+- 변경 전후 상태와 요청을 저장할 때 암호화한다. 키는 환경변수로 받고, 없으면 Gateway가 시작하지 않는다 (T-03).
 - 사람이 볼 변경 내용은 `diff`에 `spec.selector.app: typo → web`처럼 한 줄씩 적는다. 환경변수의 값과 ConfigMap의 내용은 `***`로 가린다 (T-02). 지금은 비어 있다.
 
 ### 관문

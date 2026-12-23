@@ -23,7 +23,7 @@ SQL = (ROOT / "db/migrations/0001_init.sql").read_text(encoding="utf-8")
 # 모델에는 있지만 DB에는 아직 없는 값. T-03이 0002 마이그레이션을 쓰면서 비운다.
 WAITING_FOR_T03 = {
     ("action_attempts", "status"): {"rolling_back", "not_applied"},
-    ("runs", "status"): {"unknown"},
+    ("runs", "status"): {"unknown", "finished"},
 }
 
 

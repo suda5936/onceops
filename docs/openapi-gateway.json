@@ -3,7 +3,7 @@
     "schemas": {
       "Attempt": {
         "additionalProperties": false,
-        "description": "조치 하나의 기록. 비밀값이 섞일 수 있는 변경 전후 상태는 AttemptRecord에만 둔다.",
+        "description": "조치 하나의 기록. 비밀값이 섞일 수 있는 변경 전후 상태는 AttemptRecord에만 둔다.\n\nrequest의 환경변수 값과 ConfigMap 내용도 diff처럼 가린다(T-02). 지금은 가리지 않는다.",
         "properties": {
           "diff": {
             "default": [],
@@ -449,7 +449,7 @@
     },
     "/internal/v1/attempts/{key}/approve": {
       "post": {
-        "description": "사람이 승인한 조치를 실행한다. 승인 기록이 없거나 리소스가 바뀌었으면 409.",
+        "description": "사람이 승인한 조치를 실행한다. 승인 기록이 없거나 리소스가 바뀌었으면 409.\n\n관문 1이나 3에서 다시 막히면 실행하지 않고 status가 proposed인 정상 응답을 돌려준다.",
         "operationId": "approve_internal_v1_attempts__key__approve_post",
         "parameters": [
           {
@@ -786,6 +786,16 @@
               }
             },
             "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
           },
           "409": {
             "content": {
