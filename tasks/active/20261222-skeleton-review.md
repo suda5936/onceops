@@ -27,7 +27,7 @@ Go through the repository in folder order, one file at a time. For each file, re
 ## Done when
 
 - [ ] The user has gone through every file
-- [ ] The reviewer has run once on PR #1 and its blocking problems are fixed
+- [ ] The reviewer has run once on PR #1 and its blocking problems are fixed. It ran; the fixes are waiting for its second look
 - [ ] `make verify-db` passes
 
 ## Log
@@ -54,6 +54,11 @@ Go through the repository in folder order, one file at a time. For each file, re
 - 2026-12-23: `test-writer` was not available right after its file was created, so a general agent with the same model and instructions wrote the hook tests. It became available later in the same session.
 - 2026-12-23: The user set code search to Haiku 5.5. A project agent named `Explore` replaces the built-in one.
 - 2026-12-23: One file per task instead of two, as the user had asked. Changed the guide and the template, and merged the three older pairs without changing their content.
+- 2026-12-23: The reviewer's first run on PR #1: NEEDS WORK, 3 blocking problems and 5 warnings, posted as 8 inline comments. Reproduced every one that a test can show. All three blocking problems were commands the first hook blocked and the rewritten one missed.
+- 2026-12-23: Rewrote the hook the other way round. It used to check only what it recognized as a command, so unknown forms passed. Now it removes only what is certainly text and checks the rest. Compared the first and the new hook on 86 command forms combined with writes, development writes, and reads, and on 24 forms of text: nothing missed, nothing blocked by mistake. The version before missed 84 of 516 writes.
+- 2026-12-23: Tried `onFailure` in a separate project. A hook that crashes blocks the command with it and lets it run without it. A missing Python script blocks either way, because `python3` then exits with 2.
+- 2026-12-23: FR-204 and FR-401 were marked as implemented but are only partly so. Creating a Service with `type: LoadBalancer` passes all gates. Not fixed here, because this PR changes no product code; it must be closed before T-02.
+- 2026-12-23: Left for the user: whether the hook should also cover the `Monitor` tool, which runs shell commands too.
 
 ## Lessons
 
@@ -61,3 +66,4 @@ Go through the repository in folder order, one file at a time. For each file, re
 - Commit only when the full check has passed. `make verify-db` failed on formatting once, and the commit still went out because the commands were joined with `;`.
 - Ask first whether a task needs automation. Most of the code of the weekly run existed only because nobody was watching it.
 - When replacing a guard, first check that it still blocks everything the old one blocked. The comparison in the first round only used strings chosen for the new hook.
+- Compare old and new over combinations of forms, not over a list of examples. Two hand-picked lists passed while 84 writes got through.

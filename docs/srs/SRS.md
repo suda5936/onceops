@@ -71,7 +71,7 @@ OnceOps는 한 번 해결한 쿠버네티스 장애를 검증된 워크플로로
 | FR-201 | 정확히 하나의 워크플로만 모든 조건을 통과했을 때 재사용한다 | 구현 | `test_reuses_when_exactly_one_matches`, `test_abstains_when_two_match` |
 | FR-202 | 확인할 수 없는 후보가 있으면 보류한다 | 구현 | `test_abstains_when_cluster_cannot_be_read`, `test_abstains_when_another_candidate_is_uncertain` |
 | FR-203 | 증상이 같아도 원인이 다르면 실행하지 않는다 | 구현 | `test_same_symptom_with_different_cause_is_not_reused` |
-| FR-204 | `verified` 상태의 워크플로만 사용한다 | 구현 | `test_ignores_unverified` |
+| FR-204 | `verified` 상태의 워크플로만 사용한다 | 일부 | `test_ignores_unverified`. 상태로 거르는 것은 저장소의 일이고 가짜 저장소로만 확인했다. 실제 저장소는 T-03 |
 | FR-205 | 재사용으로 복구할 때 LLM을 호출하지 않는다 | 구현 | `test_first_time_explores_then_promotes_then_reuses_without_llm` |
 
 ### 3.3 탐색과 회복 확인
@@ -89,7 +89,7 @@ OnceOps는 한 번 해결한 쿠버네티스 장애를 검증된 워크플로로
 
 | 번호 | 요구사항 | 상태 | 확인 방법 |
 |---|---|---|---|
-| FR-401 | 허용 목록에 있는 필드만 바꾼다 | 구현 | `test_blocked_changes_are_proposed_not_applied`, `test_allowed_changes_are_applied` |
+| FR-401 | 허용 목록에 있는 필드만 바꾼다 | 일부 | 수정은 `test_blocked_changes_are_proposed_not_applied`, `test_allowed_changes_are_applied`로 확인. 생성은 리소스 종류만 검사해, 수정으로는 막히는 필드도 넣을 수 있다 |
 | FR-402 | replica를 0으로 줄이거나, probe를 제거하거나, 정상 동작한 기록이 없는 이미지로 바꾸지 않는다 | 구현 | `test_blocked_changes_are_proposed_not_applied` |
 | FR-403 | ConfigMap은 이전에 관측한 내용으로만 복원한다 | 구현 | `test_configmap_can_only_be_restored_from_observed_content` |
 | FR-404 | GitOps가 관리하는 리소스는 직접 바꾸지 않는다 | 구현 | `test_gitops_managed_resource_is_only_proposed` |
@@ -173,3 +173,5 @@ OnceOps는 한 번 해결한 쿠버네티스 장애를 검증된 워크플로로
 ## 6. 담당 작업이 없는 요구사항
 
 FR-704와 FR-705는 SPEC 4.1에 있지만 `CONTRIBUTING.md`의 작업 목록에 없다. FR-102와 FR-303은 이를 확인하는 테스트가 없다.
+
+FR-401의 생성 검사는 담당 작업에 적혀 있지 않다. 실제 클러스터에 쓰는 T-02를 시작하기 전에 막아야 한다.

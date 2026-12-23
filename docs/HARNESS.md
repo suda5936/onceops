@@ -114,5 +114,6 @@ Kelos의 `kelos-config-update`는 매일 PR 리뷰를 읽고 에이전트 지침
 - 확인함: Claude Code 세션에서 훅이 클러스터 변경 명령을 차단하고, 스킬 2개와 reviewer를 불러옴
 - 미구현: `evals.yaml` 자동 실행기(T-11), 실험 실행기(T-10)
 - 확인함: GitHub에서 CI 통과(PR #1)
-- 미확인: PR에 결과를 남기는 reviewer는 아직 실제 PR에서 돌려 보지 않았다
+- 확인함: reviewer가 PR #1을 검토해 문제마다 댓글을 남겼다
+- 확인함: 오류로 죽는 훅은 `onFailure`가 있으면 명령을 막고, 없으면 통과시킨다 (Claude Code 2.1.345, 별도의 시험 프로젝트)
 - 미확인: 교훈 수집은 병합된 PR이 아직 없어 GitHub에서 돌려 보지 않았다
