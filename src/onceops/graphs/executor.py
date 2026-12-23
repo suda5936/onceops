@@ -1,6 +1,7 @@
 """검증된 워크플로를 실행하는 공용 그래프. LLM을 호출하지 않는다."""
 
 from typing import Any, TypedDict
+from uuid import UUID
 
 from langgraph.graph import END, START, StateGraph
 
@@ -10,6 +11,7 @@ from onceops.domain.models import (
     AttemptStatus,
     Incident,
     PatchField,
+    Recovery,
     Ref,
     RunResult,
     Workflow,
@@ -20,12 +22,12 @@ from onceops.verifier import Verifier
 
 
 class State(TypedDict):
-    run_id: str
+    run_id: UUID
     incident: Incident
     workflow: Workflow
     requests: list[PatchField]
     attempts: list[Attempt]
-    recovered: bool
+    recovery: Recovery | None
 
 
 class WorkflowExecutor:
@@ -48,11 +50,11 @@ class WorkflowExecutor:
                 else "rollback"
             ),
         )
-        graph.add_conditional_edges("verify", lambda s: END if s["recovered"] else "rollback")
+        graph.add_conditional_edges("verify", self._after_verify)
         graph.add_edge("rollback", END)
         self._graph = graph.compile()
 
-    def run(self, run_id: str, incident: Incident, workflow: Workflow) -> RunResult:
+    def run(self, run_id: UUID, incident: Incident, workflow: Workflow) -> RunResult:
         final = self._graph.invoke(
             State(
                 run_id=run_id,
@@ -60,10 +62,10 @@ class WorkflowExecutor:
                 workflow=workflow,
                 requests=[],
                 attempts=[],
-                recovered=False,
+                recovery=None,
             )
         )
-        return RunResult(recovered=final["recovered"], attempts=final["attempts"])
+        return RunResult(recovery=final["recovery"], attempts=final["attempts"])
 
     def _resolve(self, state: State) -> dict[str, Any]:
         bindings = state["incident"].bindings
@@ -96,8 +98,11 @@ class WorkflowExecutor:
 
     def _verify(self, state: State) -> dict[str, Any]:
         checks = state["workflow"].postconditions
-        return {"recovered": self._verifier.recovered(state["incident"], checks)}
+        return {"recovery": self._verifier.check(state["incident"], checks)}
+
+    def _after_verify(self, state: State) -> str:
+        return END if state["recovery"] is Recovery.RECOVERED else "rollback"
 
     def _rollback(self, state: State) -> dict[str, Any]:
-        undone = [self._gateway.rollback(a) for a in reversed(state["attempts"])]
+        undone = [self._gateway.rollback(a.key) for a in reversed(state["attempts"])]
         return {"attempts": undone[::-1]}

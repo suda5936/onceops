@@ -4,7 +4,7 @@ import time
 from collections.abc import Callable
 
 from onceops.checks import evaluate
-from onceops.domain.models import Check, CheckResult, Incident, Probe, Symptom
+from onceops.domain.models import Check, CheckResult, Incident, Probe, Recovery, Symptom
 from onceops.ports import ClusterReader
 
 _READY_REPLICAS = Check(
@@ -38,14 +38,15 @@ class Verifier:
         self._clock = clock
         self._sleep = sleep
 
-    def recovered(self, incident: Incident, checks: list[Check] | None = None) -> bool:
+    def check(self, incident: Incident, checks: list[Check] | None = None) -> Recovery:
+        """조회하지 못한 경우도 아직 NOT_RECOVERED다. UNKNOWN은 T-12에서 구분한다."""
         # TODO(T-04): 잠깐 회복했다가 다시 실패하는 경우를 막는 안정화 시간
         checks = checks if checks is not None else RECOVERY[incident.symptom]
         deadline = self._clock() + self._timeout_s
         while True:
             results = [evaluate(c, self._reader, incident.bindings) for c in checks]
             if results and all(r is CheckResult.PASS for r in results):
-                return True
+                return Recovery.RECOVERED
             if self._clock() >= deadline:
-                return False
+                return Recovery.NOT_RECOVERED
             self._sleep(self._interval_s)

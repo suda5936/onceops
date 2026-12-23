@@ -13,6 +13,10 @@
 | [ADR-0007](0007-learn-from-failed-reuse.md) | 재사용이 실패하면 워크플로를 끄고 사례로 배운다 | 채택 |
 | [ADR-0008](0008-harness-automation-limits.md) | 하네스 자동 개선은 제안까지만 하고 권한을 나눈다 | ADR-0009로 대체 |
 | [ADR-0009](0009-improve-harness-locally.md) | 하네스 개선은 로컬 Claude가 요청받을 때 한다 | 채택 |
+| [ADR-0010](0010-only-values-with-evidence.md) | 근거가 확인된 값만 자동으로 적용한다 | 채택 |
+| [ADR-0011](0011-approval-runs-through-gateway.md) | 사람이 승인한 조치도 Gateway가 관문을 다시 확인하고 실행한다 | 채택 |
+| [ADR-0012](0012-people-settle-unknown-results.md) | 원복도 쓰기 전에 기록하고, 결과를 모르는 조치는 사람이 확정한다 | 채택 |
+| [ADR-0013](0013-keep-cluster-state-inside-gateway.md) | 변경 전후 상태는 Gateway 안에만 두고 암호화해 저장한다 | 채택 |
 
 0001~0008은 2026-12-22까지 정한 내용을 SPEC, HARNESS, 설계 문서에서 옮겨 정리한 것이다.
 

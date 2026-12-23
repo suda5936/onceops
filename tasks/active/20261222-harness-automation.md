@@ -21,8 +21,8 @@ Collect reviews and CI failures into an issue without an LLM. Once a week let Cl
 
 - [x] Collection, freeze period, and allowed paths are covered by tests
 - [x] `make verify-db` passes (99 tests)
-- [ ] Collection starts when a PR is merged → verify: the run after the next merge
-- [ ] One real collection on GitHub. The first try, after PR #1, did not start
+- [x] Collection starts when a PR is merged → verify: the push run after PR #11 was merged
+- [x] One real collection on GitHub. The first try, after PR #1, did not start; PR #11 was collected into issue #12
 
 ## Log
 
@@ -34,6 +34,7 @@ Collect reviews and CI failures into an issue without an LLM. Once a week let Cl
 - 2026-12-23: The user does not want the collection started by hand, so PR #1 has not been collected.
 - 2026-12-23: Review of PR #11: PASS WITH WARNINGS, two findings, both valid. A push without a known pull request now says so instead of ending silently, and the document names the commit message marks that keep the workflow from starting. CI had already started on the push of PR #1's merge commit, so the new trigger works in this repository.
 - 2026-12-23: The second review round is now only for fixes of blocking problems, as the user had first agreed. `AGENTS.md` asked for it every time, so a ten-line fix of two warnings was reviewed again.
+- 2026-12-23: Merging PR #11 started the collection by itself. The log says "PR 11: 이슈 12에 3개 기록", and issue #12 holds the three entries. PR #1 is in the same issue from a manual run. T-13 is marked done in `CONTRIBUTING.md` in the contract review PR, at the user's request.
 
 ## Lessons
 

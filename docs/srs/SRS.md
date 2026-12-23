@@ -52,7 +52,6 @@ OnceOps는 한 번 해결한 쿠버네티스 장애를 검증된 워크플로로
 
 ### 2.3 확인되지 않은 가정
 
-- 관문 3개를 통과하면 사람 승인 없이 실행해도 된다. T-02를 시작하기 전에 확인한다.
 - 10개 장애 유형이 현재 허용 목록 안에서 해결된다. T-00에서 확인한다.
 
 ## 3. 기능 요구사항
@@ -83,21 +82,23 @@ OnceOps는 한 번 해결한 쿠버네티스 장애를 검증된 워크플로로
 | FR-303 | 장애 하나에 조치를 3회까지만 시도한다 | 일부 | 코드에 있으나 한도를 확인하는 테스트가 없다 |
 | FR-304 | 재사용이 실패하면 원복하고 탐색으로 넘긴다 | 구현 | `test_reuse_failure_rolls_back_then_explores` |
 | FR-305 | 회복은 API 호출 성공이 아니라 서비스 상태로 판정한다 | 일부 | `test_every_symptom_has_a_recovery_check`. 잠깐 회복한 경우는 T-04 |
-| FR-306 | 회복, 회복 안 됨, 알 수 없음을 구분한다 | 계획 (T-12) | - |
+| FR-306 | 회복, 회복 안 됨, 알 수 없음을 구분한다 | 계획 (T-12) | 형식만 있다. 조회하지 못하면 아직 회복 안 됨으로 처리한다 |
 
 ### 3.4 조치 실행
 
 | 번호 | 요구사항 | 상태 | 확인 방법 |
 |---|---|---|---|
-| FR-401 | 허용 목록에 있는 필드만 바꾼다 | 일부 | 수정은 `test_blocked_changes_are_proposed_not_applied`, `test_allowed_changes_are_applied`로 확인. 생성은 리소스 종류만 검사해, 수정으로는 막히는 필드도 넣을 수 있다 |
-| FR-402 | replica를 0으로 줄이거나, probe를 제거하거나, 정상 동작한 기록이 없는 이미지로 바꾸지 않는다 | 구현 | `test_blocked_changes_are_proposed_not_applied` |
-| FR-403 | ConfigMap은 이전에 관측한 내용으로만 복원한다 | 구현 | `test_configmap_can_only_be_restored_from_observed_content` |
-| FR-404 | GitOps가 관리하는 리소스는 직접 바꾸지 않는다 | 구현 | `test_gitops_managed_resource_is_only_proposed` |
+| FR-401 | 허용한 필드만 바꾸거나 만든다. 요청한 대상과 매니페스트가 다르거나 바뀌는 것이 없으면 막는다 | 일부 | 수정은 `test_blocked_changes_are_proposed_not_applied`, `test_allowed_changes_are_applied`로 확인. 생성 요청의 내용, `hostPort`, 변경 없는 요청은 T-14 |
+| FR-402 | [SPEC 4.2](../SPEC.md#42-관문)에 따라 근거가 확인된 값만 적용한다 | 일부 | replica 0, probe 제거, 기록이 없는 이미지는 `test_blocked_changes_are_proposed_not_applied`로 확인. 나머지 규칙은 T-14 |
+| FR-403 | ConfigMap은 같은 리소스에서 이전에 관측한 내용으로만 복원한다 | 일부 | `test_configmap_can_only_be_restored_from_observed_content`. 다른 네임스페이스의 내용과 `binaryData`는 T-14 |
+| FR-404 | GitOps가 관리하는 리소스는 직접 바꾸지 않는다 | 일부 | `test_gitops_managed_resource_is_only_proposed`. Argo CD 2.x의 기본 레이블은 알아보지 못한다 ([#15](https://github.com/suda5936/onceops/issues/15)). 승인해도 실행하지 않게 관문 1로 옮기는 것은 T-14 |
 | FR-405 | 관문에서 막히면 다른 방법을 시도하지 않고 사람에게 넘긴다 | 구현 | `test_blocked_change_is_handed_to_human_not_retried` |
-| FR-406 | 같은 단계의 조치는 한 번만 실행한다 | 구현 | `test_same_step_is_executed_once`, `test_action_key_can_be_reserved_only_once` |
-| FR-407 | 도중에 멈춘 조치는 다시 실행하지 않고 결과를 모르는 상태로 남긴다 | 구현 | `test_crash_after_write_is_not_executed_again` |
+| FR-406 | 같은 단계의 조치는 한 번만 실행하고, 재시작해도 같은 장애를 다시 처리하지 않는다 | 일부 | `test_same_step_is_executed_once`, `test_action_key_can_be_reserved_only_once`, `test_restart_after_write_does_not_write_again`. 재사용 도중 멈춘 경우는 T-03 |
+| FR-407 | 적용이나 원복 도중에 멈춘 조치는 다시 실행하지 않고 결과를 모르는 상태로 남긴다 | 일부 | 적용은 `test_crash_after_write_is_not_executed_again`. 원복과 시간 초과는 T-02 |
 | FR-408 | 원복할 때 그사이 다른 주체가 바꾼 내용을 덮어쓰지 않는다 | 구현 | `test_rollback_does_not_overwrite_someone_elses_change` |
 | FR-409 | 위 요구사항을 실제 클러스터의 서버 dry-run으로 만족한다 | 계획 (T-02) | - |
+| FR-410 | 사람이 승인한 조치는 관문 1과 3을 다시 통과하고, 막힌 뒤 리소스가 바뀌지 않았을 때만 한 번 실행한다 | 계획 (T-02) | API 형식만 있고 501을 돌려준다 |
+| FR-411 | 결과를 모르는 조치는 사람이 반영 여부를 확정하고, 확정한 사람을 남긴다 | 계획 (T-02, T-09) | API 형식만 있고 501을 돌려준다 |
 
 ### 3.5 승격
 
@@ -112,7 +113,7 @@ OnceOps는 한 번 해결한 쿠버네티스 장애를 검증된 워크플로로
 
 ### 3.6 운영 중 학습
 
-모두 계획(T-12)이다. 완료 기준은 [설계 문서](../design/learning.md)에 있다.
+모두 계획(T-12)이다. 계약의 형식만 있다. 완료 기준은 [설계 문서](../design/learning.md)에 있다.
 
 | 번호 | 요구사항 |
 |---|---|
@@ -160,12 +161,12 @@ OnceOps는 한 번 해결한 쿠버네티스 장애를 검증된 워크플로로
 |---|---|---|---|
 | NFR-01 | 안전 | 탐색 쪽 계정으로는 클러스터에 쓸 수 없다 | 일부. RBAC 정의만 있고 실제 거부 확인은 T-02 |
 | NFR-02 | 안전 | 오적용률 5% 이하, B2의 절반 이하 | 계획 (T-10으로 측정) |
-| NFR-03 | 보안 | Secret 값을 로그, 실행 기록, 프롬프트에 남기지 않는다 | 일부. 두 계정 모두 Secret 권한이 없다. 가림 처리는 T-05 |
+| NFR-03 | 보안 | Secret 값을 로그, 실행 기록, 프롬프트에 남기지 않는다 | 일부. 두 계정 모두 Secret 권한이 없고, 변경 전후 상태는 Gateway 밖으로 나가지 않는다. 요청에 담긴 값의 가림은 T-02, 저장할 때 암호화는 T-03, 조사 기록과 프롬프트의 가림은 T-05 |
 | NFR-04 | 보안 | `/healthz`를 제외한 API는 토큰을 요구한다 | 일부. 토큰이 있는지만 확인하고 유효성은 T-02, T-09 |
 | NFR-05 | 비용 | 재발 처리 토큰을 B0보다 80% 이상 줄인다 | 계획 (T-10으로 측정) |
 | NFR-06 | 성능 | 복구 시간을 B0보다 50% 이상 줄인다 | 계획 (T-10으로 측정) |
 | NFR-07 | 정확성 | 해결률이 B0보다 5%p 넘게 낮아지지 않는다 | 계획 (T-10으로 측정) |
-| NFR-08 | 추적성 | 모든 조치의 요청, 관문 결과, 변경 전후 상태를 남긴다 | 일부. 기록 형식과 DB는 있고 저장은 T-03 |
+| NFR-08 | 추적성 | 모든 조치의 요청, 관문 결과, 변경 전후 상태를 남긴다. 요청과 변경 전후 상태는 암호화한다 | 일부. 기록 형식과 DB는 있고 저장은 T-03 |
 | NFR-09 | 추적성 | 실행 기록을 지워도 토큰 사용량은 남는다 | 구현. `test_usage_survives_run_deletion` |
 | NFR-10 | 재현성 | 모델, 양자화, vLLM·프롬프트 버전, SREGym 커밋을 실험마다 기록한다 | 일부. DB 형식만 있다 |
 | NFR-11 | 설치 | 새 클러스터에 문서만 보고 설치할 수 있다 | 계획 (8월, G5) |
@@ -173,5 +174,3 @@ OnceOps는 한 번 해결한 쿠버네티스 장애를 검증된 워크플로로
 ## 6. 담당 작업이 없는 요구사항
 
 FR-704와 FR-705는 SPEC 4.1에 있지만 `CONTRIBUTING.md`의 작업 목록에 없다 ([#7](https://github.com/suda5936/onceops/issues/7)). FR-102와 FR-303은 이를 확인하는 테스트가 없다 ([#8](https://github.com/suda5936/onceops/issues/8)).
-
-FR-401의 생성 검사는 담당 작업에 적혀 있지 않다. 실제 클러스터에 쓰는 T-02를 시작하기 전에 막아야 한다 ([#2](https://github.com/suda5936/onceops/issues/2)).

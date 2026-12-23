@@ -50,10 +50,12 @@ def _observe(check: Check, reader: ClusterReader, bindings: dict[str, str]) -> J
         return read_path(obj, check.path or ())
     if check.probe is Probe.READY_ENDPOINTS:
         return reader.count_ready_endpoints(ref)
+    if check.probe is Probe.READY_REPLICAS:
+        return MISSING  # T-12에서 구현한다. 그때까지는 확인할 수 없는 것으로 본다
     selector = read_path(obj, ("spec", "selector"))
     if not isinstance(selector, dict) or not selector:
         return MISSING
-    return reader.count_pods(ref.namespace, {k: str(v) for k, v in selector.items()})
+    return len(reader.list_pods(ref.namespace, {k: str(v) for k, v in selector.items()}))
 
 
 def _compare(actual: JsonValue, check: Check) -> CheckResult:
