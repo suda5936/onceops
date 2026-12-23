@@ -17,6 +17,8 @@ BOT = "github-actions[bot]"
 COLLABORATORS = {"OWNER", "MEMBER", "COLLABORATOR"}
 # reviewer가 문제를 찾지 못했을 때의 첫 줄. .claude/agents/reviewer.md와 같아야 한다(테스트로 확인).
 CLEAN_REVIEW = "reviewer 자동 리뷰: PASS"
+# 고친 뒤 스레드에 다는 답글의 첫머리. AGENTS.md와 같아야 한다(테스트로 확인).
+RESOLVED_REPLY = "해결 (Claude):"
 FAILED = {"failure", "timed_out", "startup_failure"}
 EXCERPT = 600
 MAX_ITEMS = 60
@@ -93,7 +95,8 @@ def review_items(gh: GitHub, number: int, own: bool) -> list[str]:
         trusted = comment["author_association"] in COLLABORATORS
         body = comment.get("body") or ""
         text = plain(body, EXCERPT)
-        if trusted and text and body.splitlines()[0].strip() != CLEAN_REVIEW:
+        clean = body.split("\n")[0].strip() == CLEAN_REVIEW
+        if trusted and text and not clean and not body.startswith(RESOLVED_REPLY):
             where = f" `{plain(comment['path'], 200)}`" if own and comment.get("path") else ""
             result.append(f"- [{kind}]({comment['html_url']}){where}: {text}")
     return result

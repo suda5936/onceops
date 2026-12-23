@@ -34,7 +34,7 @@ flowchart LR
 - 직무별 에이전트를 많이 두지 않는다. 혼자 개발하는 규모에서는 전달 비용이 더 크기 때문이다. 기존 회사형 하네스에서는 PM이 작업 번호를 넘기는 프로젝트 하나로 넣으면 된다.
 - **test-writer**는 구현보다 먼저 실패하는 테스트를 쓴다. `tests/`만 고친다.
 - **Explore**는 위치만 찾는다. 찾은 내용의 판단은 메인 Claude가 한다.
-- **reviewer**는 구현한 맥락을 모르는 상태에서 검토해야 실수를 잘 찾기 때문에 나눴다. PR을 올리면 프로젝트 규칙과 Karpathy의 코딩 원칙 4개를 확인하고, 결과를 PR에 댓글로 남긴다. 이 댓글도 자가개선의 수집 대상이다. 문제가 없다는 결과(PASS)는 모으지 않는다.
+- **reviewer**는 구현한 맥락을 모르는 상태에서 검토해야 실수를 잘 찾기 때문에 나눴다. PR을 올리면 프로젝트 규칙과 Karpathy의 코딩 원칙 4개를 확인하고, 결과를 PR에 댓글로 남긴다. 이 댓글도 자가개선의 수집 대상이다. 고친 지적에는 답글을 달고 스레드를 resolve로 바꾼다. 문제가 없다는 결과(PASS)와 고쳤다는 답글은 모으지 않는다.
 - `.claude/`의 원본은 영어다. 사람이 읽을 한글판은 `docs/claude-ko/`에 둔다: [reviewer](claude-ko/agents/reviewer.md), [test-writer](claude-ko/agents/test-writer.md), [Explore](claude-ko/agents/explore.md), [implement-task](claude-ko/skills/implement-task.md), [improve-harness](claude-ko/skills/improve-harness.md).
 - 규칙은 가능한 한 강한 수단으로 지킨다.
 

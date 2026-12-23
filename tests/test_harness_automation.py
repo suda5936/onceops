@@ -116,6 +116,28 @@ def test_reviewer_writes_the_line_the_collector_skips():
     assert f"`{auto.CLEAN_REVIEW}`" in text
 
 
+def test_resolved_reply_is_not_a_lesson(gh):
+    """고쳤다고 알리는 답글에는 배울 내용이 없다."""
+    reply = comment(f"{auto.RESOLVED_REPLY} abc1234에서 수정", id=2) | {"in_reply_to_id": 1}
+    gh.data["pulls/1/comments"] = [comment("재시도를 붙이면 안 됨"), reply]
+    auto.collect(gh, 1)
+    body = gh.log[0]["body"]
+    assert "재시도를 붙이면 안 됨" in body
+    assert "abc1234" not in body
+
+
+def test_other_reply_is_still_collected(gh):
+    reply = comment("아직 재현됨. 해결 (Claude): 로 닫으면 안 됨", "COLLABORATOR")
+    gh.data["pulls/1/comments"] = [reply | {"in_reply_to_id": 1}]
+    auto.collect(gh, 1)
+    assert "아직 재현됨" in gh.log[0]["body"]
+
+
+def test_agents_md_writes_the_text_the_collector_skips():
+    text = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+    assert f"`{auto.RESOLVED_REPLY}`" in text
+
+
 @pytest.mark.parametrize("conclusion", ["failure", "startup_failure"])
 def test_ci_failure_without_jobs_is_not_lost(gh, conclusion):
     """워크플로 파일이 잘못되면 job 없이 실패한다."""
