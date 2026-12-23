@@ -68,7 +68,7 @@ Kelos의 `kelos-config-update`는 매일 PR 리뷰를 읽고 에이전트 지침
 | 개선 | "하네스 개선해줘"라고 요청할 때 | `improve-harness`로 모인 내용을 읽고, 무엇을 바꿀지 확인받은 뒤 고친다 | 로컬 Claude | 사용 |
 | 검토와 병합 | PR을 올린 뒤 | reviewer가 검토하고 사람이 병합한다 | PR | 사용 |
 
-- 수집은 `harness/automation.py`와 `.github/workflows/harness-collect.yaml`에 있다. 놓친 PR은 Actions 화면에서 번호를 넣어 직접 실행할 수 있다. 등록할 비밀값은 없다.
+- 수집은 `harness/automation.py`와 `.github/workflows/harness-collect.yaml`에 있다. `main`에 커밋이 들어오면 그 커밋을 들여온 PR을 찾아 모은다. 놓친 PR은 Actions 화면에서 번호를 넣어 직접 실행할 수 있다. 병합 커밋의 메시지에 `[skip ci]` 같은 표시가 있으면 GitHub이 시작하지 않으므로 그때도 직접 실행한다. 등록할 비밀값은 없다.
 - 포크에서 온 PR은 협력자의 댓글과 링크만 모은다. 제목, 파일 이름, CI의 job 이름은 외부인이 정할 수 있기 때문이다.
 - 강제 push로 사라진 커밋의 CI 실패와, 다시 실행해 성공한 실패는 모으지 못한다 ([#10](https://github.com/suda5936/onceops/issues/10)).
 - 평가 사례(`evals.yaml`)는 사람이 새 세션에서 돌린다. 자동 실행기는 T-11이다.
@@ -116,4 +116,4 @@ Kelos의 `kelos-config-update`는 매일 PR 리뷰를 읽고 에이전트 지침
 - 확인함: GitHub에서 CI 통과(PR #1)
 - 확인함: reviewer가 PR #1을 검토해 문제마다 댓글을 남겼다
 - 확인함: 오류로 죽는 훅은 `onFailure`가 있으면 명령을 막고, 없으면 통과시킨다 (Claude Code 2.1.345, 별도의 시험 프로젝트)
-- 미확인: 교훈 수집은 병합된 PR이 아직 없어 GitHub에서 돌려 보지 않았다
+- 미확인: 교훈 수집은 아직 성공한 적이 없다. PR #1을 병합했을 때는 GitHub이 `pull_request_target`을 막아 시작하지 못했다. 시작 방식을 바꿨고 다음 병합에서 확인한다

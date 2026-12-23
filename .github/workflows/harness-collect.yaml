@@ -1,9 +1,9 @@
 # 병합된 PR의 리뷰 지적과 CI 실패를 이슈에 모은다. LLM을 쓰지 않는다.
 name: Harness collect
 on:
-  # 포크에서 온 PR도 이슈에 기록하려면 필요하다. PR의 코드는 받지도 실행하지도 않는다.
-  pull_request_target:
-    types: [closed]
+  # PR이 병합되면 main에 커밋이 들어온다. 포크에서 온 PR도 같다.
+  # pull_request_target은 GitHub이 공개 저장소에서 기본으로 막아 쓸 수 없다.
+  push:
     branches: [main]
   workflow_dispatch:
     inputs:
@@ -13,10 +13,9 @@ on:
         type: number
 permissions: {}
 concurrency:
-  group: harness-collect-${{ inputs.pr || github.event.pull_request.number }}
+  group: harness-collect-${{ inputs.pr || github.sha }}
 jobs:
   collect:
-    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.merged
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -26,10 +25,10 @@ jobs:
       pull-requests: read
     env:
       GH_TOKEN: ${{ github.token }}
-      PR: ${{ inputs.pr || github.event.pull_request.number }}
+      PR: ${{ inputs.pr }} # 직접 실행할 때만 있다
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.repository.default_branch }}
           persist-credentials: false
-      - run: python3 harness/automation.py "$PR"
+      - run: python3 harness/automation.py $PR

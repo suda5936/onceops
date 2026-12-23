@@ -37,7 +37,7 @@ After you open any PR, with or without a T-xx number, have the `reviewer` agent 
 - It posts the result on the PR. Do not edit or soften what it reports.
 - Read every comment it left and check it against the code. Fix what is valid, blocking or not, and push. When you disagree, reply with the reason and leave the thread open for the user.
 - Confirm that each fix works with the example from the comment. Then reply in the thread, starting with `해결 (Claude):`, with what changed and the commit, and resolve the thread. Never resolve a thread you have not confirmed.
-- Continue the same reviewer, instead of starting a new one, to check only the fixes once. Report the result to the user.
+- Only when you fixed a problem that blocked the merge, continue the same reviewer, instead of starting a new one, to check the fixes once. Fixes for warnings need no second round. Report the result to the user.
 - Never merge. The user does.
 
 ## Commands

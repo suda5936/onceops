@@ -84,6 +84,11 @@ def collect(gh: GitHub, number: int) -> str:
     return f"이슈 {issue}에 {len(items)}개 기록"
 
 
+def merged_prs(gh: GitHub, sha: str) -> list[int]:
+    """커밋을 들여온 PR 번호. PR 없이 올린 커밋이면 비어 있다."""
+    return [pr["number"] for pr in gh.many(f"commits/{sha}/pulls")]
+
+
 def review_items(gh: GitHub, number: int, own: bool) -> list[str]:
     items = []
     for source in (f"pulls/{number}/comments", f"pulls/{number}/reviews"):
@@ -146,9 +151,14 @@ def collected(gh: GitHub) -> set[int]:
 
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("pr", type=int)
+    parser.add_argument("pr", type=int, nargs="?", help="없으면 GITHUB_SHA를 들여온 PR을 모은다")
     args = parser.parse_args(argv)
-    print(collect(GhCli(os.environ["GITHUB_REPOSITORY"]), args.pr))
+    gh = GhCli(os.environ["GITHUB_REPOSITORY"])
+    numbers = [args.pr] if args.pr else merged_prs(gh, os.environ["GITHUB_SHA"])
+    for number in numbers:
+        print(f"PR {number}: {collect(gh, number)}")
+    if not numbers:  # PR 없이 올린 커밋이 아니라면 수집을 놓친 것이다
+        print(f"커밋 {os.environ['GITHUB_SHA']}을 들여온 PR을 찾지 못함")
     return 0
 
 
