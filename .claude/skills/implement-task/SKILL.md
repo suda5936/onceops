@@ -4,7 +4,7 @@ description: Implements one task (T-xx) from CONTRIBUTING.md, one slice (PR) at 
 ---
 ## Start or resume the task
 
-1. Read the task's scope, prerequisites, and completion criteria in `CONTRIBUTING.md`. If the status of a prerequisite is not "완료", stop and say so.
+1. Read the task's scope, prerequisites, and completion criteria in `CONTRIBUTING.md`. If the status of a prerequisite is not "완료", or an issue listed there is still open, stop and say so.
 2. Go through "Doc routing" in `AGENTS.md` and read what the task touches, including the related ports (`ports.py`) and fakes (`tests/fakes.py`).
 3. If `tasks/active/` already has a record of this task, continue with its first unticked slice. First find the merged PRs with `gh pr list --state merged --search "T-xx in:title"`, tick their slices, and add the links.
 4. Otherwise create the record as described in `tasks/README.md`. Put the completion criteria under "Done when" and split the task into slices. Every criterion must be covered by a slice. If a contract must change, make that the first slice.
@@ -20,7 +20,7 @@ description: Implements one task (T-xx) from CONTRIBUTING.md, one slice (PR) at 
 11. Commit that behavior with its tests on the branch. You do not need to ask. Never commit while a check fails. Repeat from step 8 for the next behavior.
 12. Update the requirement status in `docs/srs/SRS.md` and the status in the design document. If you made a decision that is hard to reverse, add an ADR in `docs/adr/`. On the last slice, set the task's status in `CONTRIBUTING.md` to "완료".
 13. If you fixed the same mistake repeatedly, add one line with evidence to `harness/lessons.md`.
-14. Update the log and lessons in the task record and commit the documents. Report what this slice does and the remaining issues. Push and open the PR only when the user asks.
+14. Update the log and lessons in the task record and commit the documents. Create an issue for every limit you leave, as described in `AGENTS.md`. Report what this slice does and the remaining issues. Push and open the PR only when the user asks.
 
 ## After the PR is opened
 

@@ -7,7 +7,7 @@
 <!-- 왜 필요한지 -->
 
 ## Linked issue
-<!-- Closes #번호. 이슈는 필요할 때만 만든다. 없으면 "없음" -->
+<!-- Closes #번호. 없으면 "없음" -->
 
 ## Contract changes
 <!-- domain/models.py, ports.py, db/migrations, API. 없으면 "없음" -->
@@ -16,3 +16,4 @@
 <!-- 확인한 방법과 결과. 확인하지 못한 것도 적는다 -->
 
 ## Remaining issues
+<!-- 남기는 한계마다 이슈 링크. T 번호가 맡고 있으면 번호를 적는다 -->

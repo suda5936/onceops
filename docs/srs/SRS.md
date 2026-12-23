@@ -172,6 +172,6 @@ OnceOps는 한 번 해결한 쿠버네티스 장애를 검증된 워크플로로
 
 ## 6. 담당 작업이 없는 요구사항
 
-FR-704와 FR-705는 SPEC 4.1에 있지만 `CONTRIBUTING.md`의 작업 목록에 없다. FR-102와 FR-303은 이를 확인하는 테스트가 없다.
+FR-704와 FR-705는 SPEC 4.1에 있지만 `CONTRIBUTING.md`의 작업 목록에 없다 ([#7](https://github.com/suda5936/onceops/issues/7)). FR-102와 FR-303은 이를 확인하는 테스트가 없다 ([#8](https://github.com/suda5936/onceops/issues/8)).
 
-FR-401의 생성 검사는 담당 작업에 적혀 있지 않다. 실제 클러스터에 쓰는 T-02를 시작하기 전에 막아야 한다.
+FR-401의 생성 검사는 담당 작업에 적혀 있지 않다. 실제 클러스터에 쓰는 T-02를 시작하기 전에 막아야 한다 ([#2](https://github.com/suda5936/onceops/issues/2)).
