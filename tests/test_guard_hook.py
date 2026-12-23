@@ -71,6 +71,13 @@ def test_cluster_writes_need_a_dev_context(command: str, code: int):
         "cat > a.md <<'EOF'\n| 셸 | bash |\nkubectl delete pod a\nEOF",
         "git commit -q -F - <<'EOF'\n제목\n\nDon't kubectl delete\nEOF",
         "which uv kubectl kind helm && python3 --version",
+        # 하위 명령이 없어도 쓰기가 아닌 것이 분명하다
+        "kubectl --help",
+        "command -v kubectl",
+        # 변수에 담거나 치환 앞에 적은 개발용 context도 실제로 쓰인다
+        'K="kubectl --context kind-onceops-dev"; $K delete pod a',
+        'kubectl --context kind-onceops-dev -n "$(cat ns.txt)" delete pod a',
+        'python3 - <<\'EOF\'\nprint("""\nkubectl 명령은 context가 필요하다\n""")\nEOF',
     ],
 )
 def test_text_and_reads_are_not_blocked(command: str):
@@ -147,6 +154,21 @@ def test_text_and_reads_are_not_blocked(command: str):
         "cat <<EOF\n$(kubectl get pods) It's\n$(kubectl delete pod a) isn't\nEOF",
         # 동사를 알 수 없으면 읽기라고 확인할 수 없다
         'kubectl "$VERB" pod a',
+        # 호출만 보고는 하위 명령을 읽을 수 없다
+        'kubectl --context "$(kubectl config current-context)" delete pod a',
+        'kubectl -n "$(cat ns.txt)" delete pod a',
+        "kubectl -n `cat ns.txt` delete pod a",
+        "$(which kubectl) delete pod a",
+        "kubectl --kubeconfig=~/다운로드/prod.yaml delete pod a",
+        'K="kubectl --context prod"; $K delete pod a',
+        "echo delete pod a | xargs kubectl",
+        # 글처럼 보이지만 셸이나 다른 프로그램이 실행한다
+        'for c in "kubectl get pods" "kubectl delete pod a"; do eval "$c"; done',
+        "cat <<EOF\nfor now don't run `kubectl delete pod a`, it's dangerous\nEOF",
+        "cat > x.py <<'EOF'\nimport os; os.system('kubectl delete pod a')\nEOF\nuv run x.py",
+        "cat > run <<'EOF'\nkubectl delete pod a\nEOF\nsudo ./run",
+        "echo 'kubectl delete pod a' | su - deploy",
+        r"printf 'a\nkubectl delete pod a\n' | bash",
     ],
 )
 def test_writes_are_blocked_in_any_form(command: str):

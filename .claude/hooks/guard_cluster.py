@@ -5,9 +5,10 @@ kubectl/helm commands that change a cluster must name a kind-onceops-* context.
 
 Quotes are not interpreted, so they cannot hide a command: quoted text is checked like code.
 Only the arguments and quoted here-documents of commands that just read or print are taken as
-text, and only while nothing else in the same call runs code. So some harmless text is blocked.
+text, and only while nothing else in the same call runs code. A command whose subcommand cannot
+be read from the call is blocked too. So some harmless text and reads are blocked.
 It catches mistakes. It is not a security boundary: it does not see what a script file, make,
-or git itself (rebase --exec, aliases) runs.
+or git itself (rebase --exec, aliases) runs, or a tool name that is put together from pieces.
 """
 
 import json
@@ -30,15 +31,17 @@ READ_ONLY = {
 CONTEXT_FLAGS = ("--context", "--kube-context")
 VALUE_FLAGS = (*CONTEXT_FLAGS, "-n", "--namespace", "--kubeconfig", "-s", "--server", "-v")
 DEV_CONTEXT = re.compile(r"kind-onceops-[a-z0-9-]+")
-# These only read or print their arguments.
-TEXT_COMMANDS = {"cat", "echo", "gh", "git", "grep", "printf", "rg"}
+# These only read or print their arguments. "for" lists words.
+TEXT_COMMANDS = {"cat", "echo", "for", "gh", "git", "grep", "printf", "rg"}
 # These take names, never code.
-LOOKUPS = {"for", "ls", "man", "type", "which"}
+LOOKUPS = {"ls", "man", "type", "which"}
 # These can run text that another part of the call printed or wrote to a file.
 RUNNERS = {
     *("bash", "dash", "eval", "ksh", "node", "perl", "python", "python3", "ruby", "sh"),
-    *("source", "ssh", "xargs", "zsh"),
+    *("source", "ssh", "su", "uv", "xargs", "zsh"),
 }
+# $(which kubectl) stands for the tool itself.
+LOCATED = re.compile(r"(?:\$\(|`)\s*(?:which|command -v|type -p)\s+(kubectl|helm)\s*[)`]")
 # The command starts after these.
 PREFIX = re.compile(r"!|\{|do|elif|else|if|then|time|until|while|\w+=.*")
 SEPARATOR = re.compile(r"[;&|()\n`]")
@@ -46,7 +49,7 @@ HEREDOC = re.compile(r"(?<!<)<<(?!<)-?[ \t]*(['\"]?)(\w+)\1")
 
 
 def blocked(call: str) -> bool:
-    call = call.replace("\\\n", " ")
+    call = LOCATED.sub(r" \1 ", call.replace("\\\n", " "))
     parts = split(join_single_quotes(drop_text_heredocs(call)))
     if any(map(runs_code, parts)):  # it may run the text, so nothing is taken as text
         return any(needs_context(p) for p in split(call) if base(program(p)) not in LOOKUPS)
@@ -54,7 +57,9 @@ def blocked(call: str) -> bool:
 
 
 def split(call: str) -> list[list[str]]:
-    call = re.sub(r"\\(\w)", r"\1", call)
+    # Leave "$" where a substitution was, so that the command around it is seen as incomplete.
+    call = re.sub(r"(?:(?<=[\s\"'=])|^)`", " $`", call)
+    call = re.sub(r"\\(\w)", r"\1", call.replace("\\n", "\n").replace("\\t", " "))
     call = re.sub(r"\\?['\"]", " ", call)
     parts = SEPARATOR.split(re.sub(r"\\.", " ", call))
     return [part.split() for part in parts if part.strip()]
@@ -83,7 +88,7 @@ def join_single_quotes(call: str) -> str:
 
     Only when no other quoting is present, because only then the quotes surely pair up.
     """
-    if re.search(r"[\"\\#]", call):
+    if re.search(r"[\"\\#]|<<", call):
         return call
 
     def join(match: re.Match[str]) -> str:
@@ -104,8 +109,9 @@ def is_text(part: list[str]) -> bool:
 def runs_code(part: list[str]) -> bool:
     if is_text(part):
         return False
-    is_path = "/" in program(part) or program(part) == "."
-    return is_path or any(base(w) in RUNNERS or w.endswith(".sh") for w in part)
+    if "/" in program(part) or program(part).startswith((".", "$")):
+        return True
+    return any(base(w) in RUNNERS or w.endswith(".sh") or w.startswith("./") for w in part)
 
 
 def base(word: str) -> str:
@@ -113,22 +119,39 @@ def base(word: str) -> str:
 
 
 def needs_context(part: list[str]) -> bool:
-    position = next((i for i, word in enumerate(part) if base(word) in READ_ONLY), None)
-    if position is None:
-        return False
-    context, args, words = "", [], iter(part[position + 1 :])
-    for word in words:
-        if word.startswith("#") or not word.isascii():  # a comment, or a sentence about the tool
+    found = [i for i, word in enumerate(part) if tool(word) in READ_ONLY]
+    return any(may_write(part, i, end) for i, end in zip(found, [*found[1:], None], strict=False))
+
+
+def tool(word: str) -> str:
+    return base(word.rsplit("=", 1)[-1])
+
+
+def may_write(part: list[str], position: int, end: int | None) -> bool:
+    """Whether the tool at this position may change a cluster that is not a development one."""
+    words = part[position + 1 : end]
+    if words and not words[0].isascii() and not words[0].startswith("-"):
+        return False  # a sentence about the tool
+    context, args, flags = "", [], []
+    rest = iter(words)
+    for word in rest:
+        if word.startswith("#"):
             break
         flag, _, value = word.partition("=")
         if flag in VALUE_FLAGS:
-            value = value or next(words, "")
+            value = value or next(rest, "")
             context = value if flag in CONTEXT_FLAGS else context
-        elif not word.startswith("-"):
-            args.append(word)
-    reads = READ_ONLY[base(part[position])]
-    read_only = not args or args[0] in reads or " ".join(args[:2]) in reads
-    return not read_only and not DEV_CONTEXT.fullmatch(context)
+        (flags if word.startswith("-") else args).append(word)
+    if DEV_CONTEXT.fullmatch(context):
+        return False
+    if args:
+        reads = READ_ONLY[tool(part[position])]
+        return args[0] not in reads and " ".join(args[:2]) not in reads
+    if {"-h", "--help", "--version"} & {*flags}:
+        return False
+    # No subcommand here. The name alone is harmless, unless something else completes it.
+    stored = any("=" in word for word in part[max(position - 1, 0) : position + 1])
+    return bool(flags) or stored or base(program(part)) == "xargs"
 
 
 def main() -> int:
