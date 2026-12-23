@@ -59,6 +59,14 @@ def test_cluster_writes_need_a_dev_context(command: str, code: int):
         "helm list -A",
         # 로컬 설정만 바꾼다. 쓰기에는 어차피 context를 직접 적어야 한다
         "kubectl config use-context prod",
+        # 셸이 치환하거나 실행할 것이 없다
+        "cat > a.md <<EOF\nkubectl delete 는 위험하다\nEOF\nls",
+        r'gh pr comment 1 --body "\`kubectl delete\` 설명"',
+        "# kubectl delete 는 위험하다\nls",
+        # 개발용 context가 실제로 쓰인다
+        'kubectl --context "kind-onceops-dev" delete pod a',
+        'kubectl --context kind-onceops-dev apply -f "$(pwd)/x.yaml"',
+        "kubectl delete pod a --context kind-onceops-dev # 정리",
     ],
 )
 def test_text_and_reads_are_not_blocked(command: str):
@@ -107,11 +115,32 @@ def test_text_and_reads_are_not_blocked(command: str):
         "grep x f; kubectl delete pod a",
         'git log "$(kubectl delete pod a)"',
         "/bin/bash <<'EOF'\nkubectl delete pod a\nEOF",
+        # 큰따옴표와 따옴표 없는 here-document 안의 치환은 셸이 실행한다
+        'gh pr comment 1 --body "`kubectl delete pod a` 설명"',
+        "cat <<EOF\n$(kubectl delete pod a)\nEOF",
+        "cat <<EOF\n`kubectl delete pod a`\nEOF",
+        # 주석 속 작은따옴표는 따옴표를 열지 않는다
+        "# Don't keep it\nkubectl delete pod a\n# It's recreated",
+        # 인자나 입력으로 받은 글을 명령으로 실행한다
+        "trap 'kubectl delete pod a' EXIT",
+        "su -c 'kubectl delete pod a'",
+        "watch 'kubectl delete pod a'",
+        "echo 'kubectl delete pod a' | bash",
+        "cat <<'EOF' | bash\nkubectl delete pod a\nEOF",
     ],
 )
 def test_writes_are_blocked_in_any_form(command: str):
     assert run(json.dumps({"tool_input": {"command": command}})) == 2
 
 
-def test_unreadable_input_is_blocked():
-    assert run("not json") == 2
+@pytest.mark.parametrize(
+    "stdin",
+    [
+        "not json",
+        # JSON은 맞지만 검사할 명령이 없다. 종료 코드 2만 실행을 막는다
+        json.dumps({"tool_input": {"command": None}}),
+        json.dumps({"tool_input": {"command": 1}}),
+    ],
+)
+def test_unreadable_input_is_blocked(stdin: str):
+    assert run(stdin) == 2

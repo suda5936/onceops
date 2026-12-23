@@ -2,12 +2,13 @@
 """PreToolUse hook that stops accidental changes to other clusters during development.
 
 kubectl/helm commands that change a cluster must name a kind-onceops-* context.
+Text that the shell cannot run is removed first, and everything that is left is checked, so
+a form this file does not know is blocked rather than missed.
 It catches mistakes. It is not a security boundary against deliberate bypass.
 """
 
 import json
 import re
-import shlex
 import sys
 
 # Anything not listed here needs a context, so a new or unknown subcommand is blocked.
@@ -26,35 +27,59 @@ READ_ONLY = {
 CONTEXT_FLAGS = ("--context", "--kube-context")
 VALUE_FLAGS = (*CONTEXT_FLAGS, "-n", "--namespace", "--kubeconfig", "-s", "--server", "-v")
 DEV_CONTEXT = re.compile(r"kind-onceops-[a-z0-9-]+")
-# These run a quoted string as a command.
-SHELLS = {"bash", "eval", "sh", "ssh", "zsh"}
 # These only read or print their arguments.
 TEXT_COMMANDS = {"cat", "echo", "gh", "git", "grep", "ls", "man", "printf", "rg", "type", "which"}
-# A here-document is text, unless a shell reads it. A file name such as run.sh is not a shell.
-HEREDOC = re.compile(
-    r"^(?!.*(?<![\w.-])(?:ba|s|z)?sh(?![\w.-]))(.*<<-?\s*(['\"]?)(\w+)\2.*\n)(?s:.*?)^\s*\3$",
-    re.M,
-)
+# These run a quoted string or their input as a command.
+SHELLS = {"bash", "eval", "sh", "ssh", "su", "trap", "watch", "zsh"}
+PIPED_TO_SHELL = re.compile(r"\|\s*(?:sudo\s+)?(?:\S*/)?(?:(?:ba|z)?sh|ssh)\b")
+HEREDOC = re.compile(r"^(.*)<<-?[ \t]*(['\"]?)(\w+)\2(.*)\n((?s:.*?))^[ \t]*\3$", re.M)
+SUBSTITUTION = re.compile(r"(?<!\\)(?:\$\(|`)")
+# In this order: an escaped character, quoted text, a comment.
+QUOTED = re.compile(r"\\(.)|'([^']*)'|\"((?:\\.|[^\"\\])*)\"|(?<![^\s;&|()])#[^\n]*", re.S)
+SEPARATOR = re.compile(r"[;&|()\n`]")
 
 
 def commands(text: str) -> list[list[str]]:
-    """Split like the shell does. Quoted text stays one word, so it is not taken for a command."""
-    text = HEREDOC.sub(r"\1", text.replace("\\\n", " ")).replace("`", "\n")
-    lexer = shlex.shlex(text, posix=True, punctuation_chars="();<>|&\n")
-    lexer.whitespace, lexer.whitespace_split, lexer.commenters = " \t\r", True, ""
-    try:
-        words = list(lexer)
-    except ValueError:  # quotes do not match, so only split at the separators
-        return [part.split() for part in re.split(r"[();<>|&\n]", text)]
-    found: list[list[str]] = [[]]
-    for word in words:
-        if word and set(word) <= set("();<>|&\n"):
-            found.append([])
+    """The simple commands the shell would run, without the text it would not."""
+    text = text.replace("\\\n", " ")
+    if PIPED_TO_SHELL.search(text):  # printed text is what runs, so nothing counts as text
+        words = [re.sub(r"['\"]", " ", part).split() for part in SEPARATOR.split(text)]
+        return [[word for word in part if word not in TEXT_COMMANDS] for part in words]
+    inner: list[str] = []  # quoted text that the shell runs after all
+
+    def heredoc(match: re.Match[str]) -> str:
+        before, quote, _, after, body = match.groups()
+        if runs_strings(before):
+            inner.append(body)
+        elif not quote and (found := SUBSTITUTION.search(body)):
+            inner.append(body[found.start() :])
+        return f"{before} {after}"
+
+    text = HEREDOC.sub(heredoc, text)
+    out, position = "", 0
+    for match in QUOTED.finditer(text):
+        out += text[position : match.start()]
+        position = match.end()
+        escaped, single, double = match.groups()
+        if escaped is not None:
+            out += "_" if SEPARATOR.match(escaped) else escaped
             continue
-        if " " in word and ("$(" in word or not SHELLS.isdisjoint(names(found[-1]))):
-            found[-1:-1] = commands(word)
-        found[-1].append(word)
-    return found
+        content = single if single is not None else double
+        if content is None:  # a comment
+            continue
+        if runs_strings(out):
+            inner.append(content)
+        elif double is not None and (found := SUBSTITUTION.search(content)):
+            inner.append(content[found.start() :])
+        out += content if re.fullmatch(r"[\w./:=@%+,-]+", content) else "_"
+    out += text[position:]
+    outer = [part.split() for part in SEPARATOR.split(out)]
+    return outer + [command for part in inner for command in commands(part)]
+
+
+def runs_strings(text: str) -> bool:
+    """Whether the command at the end of the text runs strings that are given to it."""
+    return not SHELLS.isdisjoint(names(SEPARATOR.split(text)[-1].split()))
 
 
 def names(command: list[str]) -> list[str]:
@@ -70,8 +95,6 @@ def needs_context(command: list[str]) -> bool:
         return False
     context, args, words = "", [], iter(command[position + 1 :])
     for word in words:
-        if word.startswith("#"):
-            break
         flag, _, value = word.partition("=")
         if flag in VALUE_FLAGS:
             value = value or next(words, "")
@@ -88,14 +111,15 @@ def blocked(command: str) -> bool:
 
 def main() -> int:
     try:
-        command = json.load(sys.stdin)["tool_input"]["command"]
-    except (ValueError, KeyError, TypeError):
+        stop = blocked(json.load(sys.stdin)["tool_input"]["command"])
+    except Exception:  # only exit code 2 blocks, so a failure here must not pass
         print("Blocked: the hook input could not be read.", file=sys.stderr)
         return 2
-    if blocked(command):
+    if stop:
         print(
             "Blocked: commands that change a cluster must include "
-            "--context kind-onceops-<name> (--kube-context for helm).",
+            "--context kind-onceops-<name> (--kube-context for helm). "
+            "If this is only text, put it in single quotes or in <<'EOF'.",
             file=sys.stderr,
         )
         return 2
